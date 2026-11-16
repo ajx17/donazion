@@ -17,8 +17,6 @@ export class Model {
     constructor() 
     {
         this.centers = []
-
-
     }
 
 }
