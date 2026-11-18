@@ -7,6 +7,9 @@ export default function DonationCentersPage() {
 
     const [centers, setCenters] = useState<DonationCenter[]>([])
 
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
+
     const [startPage, setStartPage] = useState(0)
     const pageSize = 5
     const visibleCenters = centers.slice(startPage, startPage + pageSize)
@@ -15,6 +18,9 @@ export default function DonationCentersPage() {
     useEffect(() => {
         const loadCenters = async () => {
             try {
+
+                setLoading(true)
+                setError(null)
                 const response = await fetch('https://4n4dvnhirb.execute-api.us-east-2.amazonaws.com/Initial/listDonationCenters')
 
                 if (!response.ok) {
@@ -26,7 +32,11 @@ export default function DonationCentersPage() {
                 setCenters(data.donationCenters)
             } catch (error) {
                 console.error('Could not load donation centers:', error)
+                setError('Could not load donation centers. Please try refreshing the page.')
+            } finally {
+                setLoading(false)
             }
+            
         }
 
         loadCenters()
@@ -51,13 +61,21 @@ export default function DonationCentersPage() {
             {/* display the centers array with centerName / itemCount / inventoryValue */}
 
             {/* future implementation of key={centers.centerID} for searching or filtering */}
-            
-        {centers.length === 0 ? (
+        {loading? (
+            <p>Loading donation centers...</p>
+        ) : error ? (
+            <p role="alert">{error}</p>
+        ) : centers.length === 0 ? (
             <p>No donation centers have registered yet.</p>
             ) : (
-            <ul>{visibleCenters.map(center => (<li key={center.centerName} style={{ marginBottom: '12px' }}> Center Name: {center.centerName} - Item Count: {center.itemCount} items - Inventory Value: ${center.inventoryValue} </li>))}</ul> 
-            )
-            }    
+            <ul>
+                {visibleCenters.map(center => (
+                    <li key={center.centerName} style={{ marginBottom: '12px' }}> 
+                    Center Name: {center.centerName} - Item Count: {center.itemCount} items - Inventory Value: ${center.inventoryValue} 
+                    </li>
+                ))}
+            </ul> 
+        )}    
 
         <button type="button" className="button mt-3" onClick={previousPage}disabled={startPage === 0}>Previous</button>
         <button type="button" className="button mt-3" onClick={nextPage}disabled={startPage + pageSize >= centers.length}>Next</button>
