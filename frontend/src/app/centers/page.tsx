@@ -1,25 +1,36 @@
 'use client'
 
 import { DonationCenter } from "./donationCenter"
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 export default function DonationCentersPage() {
 
-    // DonationCenter array to pass Model values
-    const centers : DonationCenter[] = []
-
-    // Initialize with test Centers
-    centers.push(new DonationCenter("Nick Furry Center", 1, 100))
-    centers.push(new DonationCenter("Peter Sigma Center", 24, 3418))
-    centers.push(new DonationCenter("Auburn Center", 8, 320))
-    centers.push(new DonationCenter("Holden Center", 15, 875))
-    centers.push(new DonationCenter("Millbury Center", 0, 0))
-    centers.push(new DonationCenter("Westborough Center", 32, 2140))
+    const [centers, setCenters] = useState<DonationCenter[]>([])
 
     const [startPage, setStartPage] = useState(0)
     const pageSize = 5
     const visibleCenters = centers.slice(startPage, startPage + pageSize)
 
+
+    useEffect(() => {
+        const loadCenters = async () => {
+            try {
+                const response = await fetch('https://4n4dvnhirb.execute-api.us-east-2.amazonaws.com/Initial/listDonationCenters')
+
+                if (!response.ok) {
+                    throw new Error(`Request failed: ${response.status}`)
+                }
+
+                const data = await response.json()
+
+                setCenters(data.donationCenters)
+            } catch (error) {
+                console.error('Could not load donation centers:', error)
+            }
+        }
+
+        loadCenters()
+    }, [])
     const previousPage = () => 
     {
         setStartPage(Math.max(0, startPage - pageSize))
