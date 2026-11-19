@@ -6,6 +6,7 @@ export default function Header() {
       <span className="brand">Donazion</span>
       <Link href="/">Home</Link>
       <Link href="/centers">Find Donation Centers</Link>
+      <Link href="/categories">Categories</Link>
       <Link href="/register">Register DonationCenter</Link>
       <Link href="/login">Log in</Link>
     </header>

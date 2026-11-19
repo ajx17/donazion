@@ -1,0 +1,12 @@
+{
+  "name": "add-category",
+  "version": "1.0.0",
+  "description": "Lambda for the Add Category use case (POST /addCategory)",
+  "main": "index.mjs",
+  "scripts": {
+    "zip": "rm -f ../add-category.zip && zip -r ../add-category.zip index.mjs package.json node_modules"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}

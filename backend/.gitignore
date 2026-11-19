@@ -16,3 +16,5 @@ cdk.context.json
 .aws/
 credentials
 secrets.*
+# Lambda upload zips built with npm run zip
+/add-category.zip
