@@ -1,15 +1,36 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
-import { ADD_CATEGORY_URL } from './api'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ADD_CATEGORY_URL, LIST_CATEGORIES_URL } from './api'
+import UploadItemsForm from './upload-items-form'
 
 // Organization Boundary: categoryList, categoryNameInput, addCategoryButton
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<string[]>([])
+  const [loadingList, setLoadingList] = useState(true)
+  const [listError, setListError] = useState<string | null>(null)
   const [categoryName, setCategoryName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // Show the categories that already exist as soon as the page opens
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const response = await fetch(LIST_CATEGORIES_URL)
+        if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+        const data = await response.json()
+        setCategories(data.categories)
+      } catch (err) {
+        console.error('Could not load categories:', err)
+        setListError('Could not load categories. Please try refreshing the page.')
+      } finally {
+        setLoadingList(false)
+      }
+    }
+    loadCategories()
+  }, [])
 
   const addCategory = async (e: FormEvent) => {
     e.preventDefault()
@@ -68,8 +89,12 @@ export default function CategoriesPage() {
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
 
-      {categories.length === 0 ? (
-        <p>Add a category to see the full list.</p>
+      {loadingList ? (
+        <p>Loading categories...</p>
+      ) : listError ? (
+        <p role="alert">{listError}</p>
+      ) : categories.length === 0 ? (
+        <p>No categories yet. Add one above.</p>
       ) : (
         <ul aria-label="Categories">
           {categories.map((category) => (
@@ -77,6 +102,8 @@ export default function CategoriesPage() {
           ))}
         </ul>
       )}
+
+      <UploadItemsForm categories={categories} />
     </main>
   )
 }
