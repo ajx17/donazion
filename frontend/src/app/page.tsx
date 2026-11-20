@@ -1,6 +1,7 @@
 'use client';
 import Image from "next/image";
 import styles from "./page.module.css";
+import { signOutRedirect } from './auth'
 
 import { useAuth } from "react-oidc-context";
 
@@ -8,15 +9,8 @@ export default function Home() {
 
   const auth = useAuth(); // login state
 
-  const signOutRedirect = () => {
-    const clientId = "3nc95kbmejk8mrh69bs7g7gu26";
-    const logoutUri = "http://localhost:3000";
-    const cognitoDomain = "https://us-east-2wobuad2md.auth.us-east-2.amazoncognito.com";
-    window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`;
-  };
-
   if (auth.isLoading) {
-    return <div>Loading...</div>;
+    return <div>Loading - try refreshing page...</div>;
   }
 
   if (auth.error) {
@@ -42,7 +36,7 @@ export default function Home() {
     <div className={styles.page}>
       <main className={styles.main}>
         <div>
-          <button onClick={() => auth.signinRedirect()}>Sign in</button>
+          <button onClick={() => auth.signinRedirect()}>Sign in or Sign up</button>
         </div>
         <Image
           className={styles.logo}
