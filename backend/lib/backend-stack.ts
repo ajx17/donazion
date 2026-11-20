@@ -1,16 +1,107 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import * as cdk from 'aws-cdk-lib/core';
+import * as apigateway from 'aws-cdk-lib/aws-apigateway';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
-// import * as sqs from 'aws-cdk-lib/aws-sqs';
+
+// Existing console resources
+const EXISTING = {
+  restApiId: '4n4dvnhirb',
+  rootResourceId: '7fho5wxbbi',
+  stageName: 'Initial',
+  vpcId: 'vpc-064f1c06e246a4166',
+  dbSecurityGroupId: 'sg-0c4493731b9d8edba',
+};
+
+const ALLOWED_ORIGINS = ['http://localhost:3000'];
+
+// Read from backend/.env
+const DB_KEYS = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'] as const;
+
+const readDbEnvironment = (): Record<string, string> => {
+  const envFile = path.join(__dirname, '..', '.env');
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+
+  const missing = DB_KEYS.filter((key) => !process.env[key]);
+  if (missing.length > 0) {
+    throw new Error(`Missing ${missing.join(', ')}. Copy backend/.env.example to backend/.env and fill it in.`);
+  }
+  return Object.fromEntries(DB_KEYS.map((key) => [key, process.env[key]!]));
+};
+
+const lambdaCode = (folder: string): lambda.Code => {
+  const dir = path.join(__dirname, '..', folder);
+  if (!fs.existsSync(path.join(dir, 'node_modules', 'mysql2'))) {
+    throw new Error(`Run "npm install" in backend/${folder} before deploying.`);
+  }
+  return lambda.Code.fromAsset(dir, {
+    exclude: ['README.md', '*.zip', '.DS_Store', '.Rhistory'],
+  });
+};
 
 export class BackendStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    // The code that defines your stack goes here
+    const dbEnvironment = readDbEnvironment();
 
-    // example resource
-    // const queue = new sqs.Queue(this, 'BackendQueue', {
-    //   visibilityTimeout: cdk.Duration.seconds(300)
-    // });
+    const vpc = ec2.Vpc.fromLookup(this, 'DefaultVpc', { vpcId: EXISTING.vpcId });
+    const dbSecurityGroup = ec2.SecurityGroup.fromSecurityGroupId(
+      this, 'DbSecurityGroup', EXISTING.dbSecurityGroupId, { mutable: false },
+    );
+
+    const api = apigateway.RestApi.fromRestApiAttributes(this, 'DonazionApi', {
+      restApiId: EXISTING.restApiId,
+      rootResourceId: EXISTING.rootResourceId,
+    });
+
+    const routes: apigateway.Resource[] = [];
+
+    // Lambda + route for one use case
+    const addUseCase = (functionName: string, folder: string, method: 'GET' | 'POST', routePath: string) => {
+      const fn = new lambda.Function(this, `${functionName}Function`, {
+        functionName,
+        runtime: lambda.Runtime.NODEJS_22_X,
+        handler: 'index.handler',
+        code: lambdaCode(folder),
+        timeout: cdk.Duration.seconds(10),
+        memorySize: 256,
+        environment: dbEnvironment,
+        vpc,
+        vpcSubnets: { subnetType: ec2.SubnetType.PUBLIC },
+        allowPublicSubnet: true,
+        securityGroups: [dbSecurityGroup],
+      });
+
+      const resource = api.root.addResource(routePath, {
+        defaultCorsPreflightOptions: {
+          allowOrigins: ALLOWED_ORIGINS,
+          allowMethods: [method, 'OPTIONS'],
+          allowHeaders: ['Content-Type'],
+        },
+      });
+      resource.addMethod(method, new apigateway.LambdaIntegration(fn));
+      routes.push(resource);
+    };
+
+    addUseCase('AddCategory', 'add-category', 'POST', 'addCategory');
+    addUseCase('ListCategories', 'list-categories', 'GET', 'listCategories');
+    addUseCase('UploadCategoryItems', 'upload-category-items', 'POST', 'uploadCategoryItems');
+
+    // Bump when routes change
+    const apiRevision = 2;
+    const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
+      api,
+      stageName: EXISTING.stageName,
+      retainDeployments: true,
+      description: `CDK revision ${apiRevision}: ${routes.map((r) => r.path).join(', ')}`,
+    });
+    routes.forEach((route) => deployment.node.addDependency(route));
+
+    new cdk.CfnOutput(this, 'ApiBaseUrl', {
+      value: `https://${EXISTING.restApiId}.execute-api.${this.region}.amazonaws.com/${EXISTING.stageName}/`,
+    });
   }
 }

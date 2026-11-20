@@ -1,2 +1,5 @@
-export const ADD_CATEGORY_URL =
-  'https://4n4dvnhirb.execute-api.us-east-2.amazonaws.com/Initial/addCategory'
+const API_BASE_URL = 'https://4n4dvnhirb.execute-api.us-east-2.amazonaws.com/Initial'
+
+export const ADD_CATEGORY_URL = `${API_BASE_URL}/addCategory`
+export const LIST_CATEGORIES_URL = `${API_BASE_URL}/listCategories`
+export const UPLOAD_CATEGORY_ITEMS_URL = `${API_BASE_URL}/uploadCategoryItems`
