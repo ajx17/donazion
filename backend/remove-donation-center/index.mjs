@@ -1,7 +1,7 @@
 // Use Case: Remove DonationCenter  (POST /removeDonationCenter)
-// Request:  {"donationCenterId": "12"}
+// Request:  {"username": "worcesterCenter"}   (the center's Cognito username, unique in DonationCenters)
 // 200:      {"removedDonationCenterId": "12"}
-// 400:      {"error": "Donation Center ID is required"} or {"error": "Donation Center does not exist"}
+// 400:      {"error": "Username is required"} or {"error": "Donation Center does not exist"}
 import mysql from 'mysql2/promise'
 
 // Every response carries the CORS header, errors included, otherwise the
@@ -16,31 +16,34 @@ export const respond = (statusCode, body) => ({
   body: JSON.stringify(body)
 })
 
-// Pulls the donation center id out of the request body, or returns null if its missing or not a whole number
-export const readDonationCenterId = (event) => {
+// Pulls the username out of the request body, or returns null if its missing or empty
+export const readUsername = (event) => {
   let body
   try {
     body = typeof event?.body === 'string' ? JSON.parse(event.body) : event?.body
   } catch {
     return null
   }
-  const id = Number(body?.donationCenterId)
-  if (!Number.isInteger(id) || id < 1) return null
-  return id
+  const username = body?.username
+  if (typeof username !== 'string') return null
+  const trimmed = username.trim()
+  return trimmed === '' ? null : trimmed
 }
 
 // RemoveDonationCenterController.remove: this checks the center exists, then deletes it and everything that points to it
 // `db` is the mysql2 connection pool (passed in so the logic stays separate from the connection)
 export const removeDonationCenter = async (event, db) => {
-  const id = readDonationCenterId(event)
-  if (id === null) {
-    return respond(400, {error: 'Donation Center ID is required'})
+  const username = readUsername(event)
+  if (username === null) {
+    return respond(400, {error: 'Username is required'})
   }
 
-  const [rows] = await db.query('SELECT donationCenterId FROM DonationCenters WHERE donationCenterId = ?', [id])
+  // look up the center's id from its username, the deletes below all use the id
+  const [rows] = await db.query('SELECT donationCenterId FROM DonationCenters WHERE username = ?', [username])
   if (rows.length === 0) {
     return respond(400, { error: 'Donation Center does not exist' })
   }
+  const id = rows[0].donationCenterId
 
   // the deletes run in one transaction so the center is either fully removed or not touched at all
   // rows that point to the center have to go before the center itself for this
