@@ -50,6 +50,12 @@ export const handler = async (newEvent) => {
                 throw new Error("gps latitude field is invalid");
             }
         }
+        if (gpsLongitude < -180 || gpsLongitude > 180) {
+            throw new Error("gps longitude must be between -180 and 180");
+        }
+        if (gpsLatitude < -90 || gpsLatitude > 90) {
+            throw new Error("gps latitude must be between -90 and 90");
+        }
         const username = event.username;
         if (username !== undefined) {
             if (username === "") {
