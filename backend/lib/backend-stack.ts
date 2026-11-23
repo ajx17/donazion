@@ -60,11 +60,11 @@ export class BackendStack extends cdk.Stack {
     const routes: apigateway.Resource[] = [];
 
     // Lambda + route for one use case
-    const addUseCase = (functionName: string, folder: string, method: 'GET' | 'POST', routePath: string) => {
+    const addUseCase = (functionName: string, folder: string, method: 'GET' | 'POST', routePath: string, handlerFile = 'index') => {
       const fn = new lambda.Function(this, `${functionName}Function`, {
         functionName,
         runtime: lambda.Runtime.NODEJS_22_X,
-        handler: 'index.handler',
+        handler: `${handlerFile}.handler`,
         code: lambdaCode(folder),
         timeout: cdk.Duration.seconds(10),
         memorySize: 256,
@@ -89,10 +89,10 @@ export class BackendStack extends cdk.Stack {
     addUseCase('AddCategory', 'add-category', 'POST', 'addCategory');
     addUseCase('ListCategories', 'list-categories', 'GET', 'listCategories');
     addUseCase('UploadCategoryItems', 'upload-category-items', 'POST', 'uploadCategoryItems');
-    addUseCase('RemoveDonationCenter', 'remove-donation-center', 'POST', 'removeDonationCenter');
+    addUseCase('RegisterDonationCenter', 'lib/register-dc', 'POST', 'registerDonationCenter', 'register-dc');
 
     // Bump when routes change
-    const apiRevision = 3;
+    const apiRevision = 4;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
