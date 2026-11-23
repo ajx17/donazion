@@ -1,0 +1,82 @@
+// Use Case: Remove DonationCenter  (POST /removeDonationCenter)
+// Request:  {"username": "worcesterCenter"}   (the center's Cognito username, unique in DonationCenters)
+// 200:      {"removedDonationCenterId": "12"}
+// 400:      {"error": "Username is required"} or {"error": "Donation Center does not exist"}
+import mysql from 'mysql2/promise'
+
+// Every response carries the CORS header, errors included, otherwise the
+// browser reports a CORS failure instead of showing our error message.
+export const respond = (statusCode, body) => ({
+  statusCode,
+  headers: {
+    'Access-Control-Allow-Origin': 'http://localhost:3000',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'POST,OPTIONS'
+  },
+  body: JSON.stringify(body)
+})
+
+// Pulls the username out of the request body, or returns null if its missing or empty
+export const readUsername = (event) => {
+  let body
+  try {
+    body = typeof event?.body === 'string' ? JSON.parse(event.body) : event?.body
+  } catch {
+    return null
+  }
+  const username = body?.username
+  if (typeof username !== 'string') return null
+  const trimmed = username.trim()
+  return trimmed === '' ? null : trimmed
+}
+
+// RemoveDonationCenterController.remove: this checks the center exists, then deletes it and everything that points to it
+// `db` is the mysql2 connection pool (passed in so the logic stays separate from the connection)
+export const removeDonationCenter = async (event, db) => {
+  const username = readUsername(event)
+  if (username === null) {
+    return respond(400, {error: 'Username is required'})
+  }
+
+  // look up the center's id from its username, the deletes below all use the id
+  const [rows] = await db.query('SELECT donationCenterId FROM DonationCenters WHERE username = ?', [username])
+  if (rows.length === 0) {
+    return respond(400, { error: 'Donation Center does not exist' })
+  }
+  const id = rows[0].donationCenterId
+
+  // the deletes run in one transaction so the center is either fully removed or not touched at all
+  // rows that point to the center have to go before the center itself for this
+  const conn = await db.getConnection()
+  try {
+    await conn.beginTransaction()
+    await conn.query('DELETE FROM BoxItems WHERE boxId IN (SELECT boxId FROM Boxes WHERE donationCenterId = ?)', [id])
+    await conn.query('DELETE FROM Boxes WHERE donationCenterId = ?', [id])
+    await conn.query('DELETE FROM Wishlist WHERE donationCenterId = ?', [id])
+    await conn.query('DELETE FROM DonationCenters WHERE donationCenterId = ?', [id])
+    await conn.commit()
+  } catch (err) {
+    await conn.rollback()
+    console.error('removeDonationCenter failed:', err)
+    return respond(500, { error: 'Could not remove donation center.' })
+  } finally {
+    conn.release()
+  }
+
+  return respond(200, { removedDonationCenterId: String(id) })
+}
+
+// The pool is created on the first request and reused for later requests, which also avoids the "too many connections" error thing
+let pool
+const getPool = () => {
+  pool ??= mysql.createPool({
+    host: process.env.DB_HOST,
+    port: 3306,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
+  })
+  return pool
+}
+
+export const handler = async (event) => removeDonationCenter(event, getPool())
