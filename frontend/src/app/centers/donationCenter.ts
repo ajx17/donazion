@@ -1,13 +1,13 @@
 export class DonationCenter {
-  centerName: string
-  itemCount: number
-  inventoryValue: number
+    donationCenterId: number
+    name: string
+    streetAddress: string
 
-  constructor(s:string, n:number, n1:number) {
-    this.centerName = s
-    this.itemCount = n
-    this.inventoryValue = n1
-  }
+    constructor(id: number, name: string, streetAddress: string) {
+        this.donationCenterId = id
+        this.name = name
+        this.streetAddress = streetAddress
+    }
 }
 
 export class Model {

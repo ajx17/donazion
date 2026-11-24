@@ -10,13 +10,12 @@ const pool = mysql.createPool({
 
 export const handler = async (event) => {
   const [centers] = await pool.query(`
-    SELECT id,
-           name AS centerName,
-           item_count AS itemCount,
-           inventory_value AS inventoryValue
-    FROM list_centers_demo
-    ORDER BY name, id
-  `)
+      SELECT donationCenterId,
+            name,
+            streetAddress
+      FROM donazion.DonationCenters
+      ORDER BY name, donationCenterId
+    `)
 
   return {
     statusCode: 200,

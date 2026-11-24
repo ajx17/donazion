@@ -70,8 +70,8 @@ export default function DonationCentersPage() {
             ) : (
             <ul>
                 {visibleCenters.map(center => (
-                    <li key={center.centerName} style={{ marginBottom: '12px' }}> 
-                    Center Name: {center.centerName} - Item Count: {center.itemCount} items - Inventory Value: ${center.inventoryValue} 
+                    <li key={center.donationCenterId} style={{ marginBottom: '12px' }}>
+                        Center Name: {center.name} - Address: {center.streetAddress}
                     </li>
                 ))}
             </ul> 
