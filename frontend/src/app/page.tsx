@@ -21,10 +21,13 @@ export default function Home() {
     return (
       <div>
         <p>Authentication Success!</p>
+        <pre> Username: {auth.user?.profile["cognito:username"] as string}</pre>
         <pre> Email: {auth.user?.profile.email} </pre>
-        <pre> ID Token: {auth.user?.id_token} </pre>
+
+        {/* testing */}
+        {/* <pre> ID Token: {auth.user?.id_token} </pre>
         <pre> Access Token: {auth.user?.access_token} </pre>
-        <pre> Refresh Token: {auth.user?.refresh_token} </pre>
+        <pre> Refresh Token: {auth.user?.refresh_token} </pre> */}
 
         <button onClick={() => { auth.removeUser().then(() => signOutRedirect()) }}>Sign out</button>
       </div>

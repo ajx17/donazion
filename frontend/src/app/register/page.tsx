@@ -51,6 +51,7 @@ export default function RegisterPage() {
             // GpsLongitudeInput.value = ""      // uncomment when testing is done
             // GpsLatitudeInput.value = ""
 
+            
             instance.post('/registerDonationCenter', msg).then((response) => {
 
                 setCenterName(response.data.centerName)
@@ -64,9 +65,12 @@ export default function RegisterPage() {
             <h1>Please Complete the Registration Process.</h1>
             <pre> Email: {auth.user?.profile.email} </pre>
             <pre> Username: {auth.user?.profile["cognito:username"] as string}</pre>
-            <pre> ID Token: {auth.user?.id_token} </pre>
+
+            {/* testing */}
+            {/* <pre> ID Token: {auth.user?.id_token} </pre>
             <pre> Access Token: {auth.user?.access_token} </pre>
-            <pre> Refresh Token: {auth.user?.refresh_token} </pre>
+            <pre> Refresh Token: {auth.user?.refresh_token} </pre> */}
+
             <b>Center Name: </b><b>{centerName}</b><input className="custom-input" id="center-name"></input><br></br>
             <b>Street Address: </b><input className="custom-input" id="street-address"></input><br></br>
             <b>GPS Longitude: </b><input className="custom-input" id="gps-longitude"></input><br></br>
