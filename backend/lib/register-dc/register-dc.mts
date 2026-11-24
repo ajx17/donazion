@@ -126,7 +126,7 @@ export const handler = async (newEvent: any): Promise<any> => {
 	// Since pool is defined OUTSIDE of lambda function, no need to end() or close()
 	return {
 		statusCode: response.statusCode,
-		headers: { 'Access-Control-Allow-Origin': 'http://localhost:3000' },
+		headers: { 'Access-Control-Allow-Origin': '*' },
 		body: JSON.stringify(response),
 	}
 }

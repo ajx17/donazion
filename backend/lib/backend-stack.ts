@@ -15,7 +15,7 @@ const EXISTING = {
   dbSecurityGroupId: 'sg-0c4493731b9d8edba',
 };
 
-const ALLOWED_ORIGINS = ['http://localhost:3000'];
+const ALLOWED_ORIGINS = apigateway.Cors.ALL_ORIGINS;
 
 // Read from backend/.env
 const DB_KEYS = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'] as const;

@@ -20,7 +20,7 @@ export const handler = async (event) => {
   return {
     statusCode: 200,
     headers: {
-      'Access-Control-Allow-Origin': 'http://localhost:3000'
+      'Access-Control-Allow-Origin': '*'
     },
     body: JSON.stringify({ donationCenters: centers })
   }
