@@ -89,6 +89,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('AddCategory', 'add-category', 'POST', 'addCategory');
     addUseCase('ListCategories', 'list-categories', 'GET', 'listCategories');
     addUseCase('UploadCategoryItems', 'upload-category-items', 'POST', 'uploadCategoryItems');
+    addUseCase('RemoveDonationCenter', 'remove-donation-center', 'POST', 'removeDonationCenter');
     addUseCase('RegisterDonationCenter', 'lib/register-dc', 'POST', 'registerDonationCenter', 'register-dc');
 
     // Bump when routes change
