@@ -55,6 +55,7 @@ export default function RegisterPage() {
             instance.post('/registerDonationCenter', msg).then((response) => {
 
                 setCenterName(response.data.centerName)
+                window.location.href = "/center/dashboard";
 
             })
         }

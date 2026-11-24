@@ -18,9 +18,15 @@ export default function Home() {
   }
 
   if (auth.isAuthenticated) {
+    if ((auth.user?.profile["cognito:username"] as string) === "donazion") {
+      window.location.href = "/dashboard";
+    } else {
+      window.location.href = "/center/dashboard";
+    }
+
     return (
       <div>
-        <p>Authentication Success!</p>
+        <p>Authentication Success... Redirecting</p>
         <pre> Username: {auth.user?.profile["cognito:username"] as string}</pre>
         <pre> Email: {auth.user?.profile.email} </pre>
 
