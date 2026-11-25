@@ -2,12 +2,13 @@
 // Feeds the Organization's category list and the category picker for uploading items.
 // 200: {"categories": ["Electronics", "Furniture"]}
 import mysql from 'mysql2/promise'
+import { AMPLIFY_URL } from './../prod'
 
 // Every response carries the CORS header so the browser lets the page read it
 export const respond = (statusCode, body) => ({
   statusCode,
   headers: {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': AMPLIFY_URL,
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'GET,OPTIONS'
   },

@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: 'export',
+  basePath: '',
   /* config options here */
   reactCompiler: true,
-  output: 'export',
   trailingSlash: true,
   images: { unoptimized: true }
 };

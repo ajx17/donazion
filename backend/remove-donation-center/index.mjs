@@ -9,7 +9,7 @@ import mysql from 'mysql2/promise'
 export const respond = (statusCode, body) => ({
   statusCode,
   headers: {
-    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Origin': 'https://staging.d1t510xexmmy5y.amplifyapp.com',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST,OPTIONS'
   },
