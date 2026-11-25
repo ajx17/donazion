@@ -20,7 +20,7 @@ export const handler = async (event) => {
   return {
     statusCode: 200,
     headers: {
-      'Access-Control-Allow-Origin': '*'
+      'Access-Control-Allow-Origin': 'https://staging.d1t510xexmmy5y.amplifyapp.com'
     },
     body: JSON.stringify(dashboard[0])
   }
