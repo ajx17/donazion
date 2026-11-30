@@ -6,15 +6,28 @@ import mysql from 'mysql2/promise'
 
 // Every response carries the CORS header, errors included, otherwise the
 // browser reports a CORS failure instead of showing our error message.
-export const respond = (statusCode, body) => ({
-  statusCode,
-  headers: {
-    'Access-Control-Allow-Origin': 'https://staging.d1t510xexmmy5y.amplifyapp.com',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST,OPTIONS'
-  },
-  body: JSON.stringify(body)
-})
+const ALLOWED_ORIGINS = [
+  'https://staging.d1t510xexmmy5y.amplifyapp.com',
+  'http://localhost:3000',
+]
+
+export const respond = (statusCode, body, event) => {
+  const origin = event?.headers?.origin || event?.headers?.Origin
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]
+
+  return {
+    statusCode,
+    headers: {
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'POST,OPTIONS',
+      'Vary': 'Origin'
+    },
+    body: JSON.stringify(body)
+  }
+}
 
 // Pulls the username out of the request body, or returns null if its missing or empty
 export const readUsername = (event) => {
@@ -35,13 +48,13 @@ export const readUsername = (event) => {
 export const removeDonationCenter = async (event, db) => {
   const username = readUsername(event)
   if (username === null) {
-    return respond(400, {error: 'Username is required'})
+    return respond(400, {error: 'Username is required'}, event)
   }
 
   // look up the center's id from its username, the deletes below all use the id
   const [rows] = await db.query('SELECT donationCenterId FROM DonationCenters WHERE username = ?', [username])
   if (rows.length === 0) {
-    return respond(400, { error: 'Donation Center does not exist' })
+    return respond(400, { error: 'Donation Center does not exist' }, event)
   }
   const id = rows[0].donationCenterId
 
@@ -58,12 +71,12 @@ export const removeDonationCenter = async (event, db) => {
   } catch (err) {
     await conn.rollback()
     console.error('removeDonationCenter failed:', err)
-    return respond(500, { error: 'Could not remove donation center.' })
+    return respond(500, { error: 'Could not remove donation center.' }, event)
   } finally {
     conn.release()
   }
 
-  return respond(200, { removedDonationCenterId: String(id) })
+  return respond(200, { removedDonationCenterId: String(id) }, event)
 }
 
 // The pool is created on the first request and reused for later requests, which also avoids the "too many connections" error thing

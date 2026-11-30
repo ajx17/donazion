@@ -124,9 +124,24 @@ export const handler = async (newEvent: any): Promise<any> => {
 		response.error = (error as Error).message
 	}
 	// Since pool is defined OUTSIDE of lambda function, no need to end() or close()
+	const ALLOWED_ORIGINS = [
+	'https://staging.d1t510xexmmy5y.amplifyapp.com',
+	'http://localhost:3000',
+	]
+
+	const origin = newEvent.headers?.origin || newEvent.headers?.Origin
+	const allowOrigin = origin && ALLOWED_ORIGINS.includes(origin)
+		? origin
+		: ALLOWED_ORIGINS[0]
+	
 	return {
 		statusCode: response.statusCode,
-		headers: { 'Access-Control-Allow-Origin': 'https://staging.d1t510xexmmy5y.amplifyapp.com' },
+		headers: { 
+			'Access-Control-Allow-Origin': allowOrigin,
+			'Access-Control-Allow-Headers': 'Content-Type',
+			'Access-Control-Allow-Methods': 'POST,OPTIONS',
+			'Vary': 'Origin',
+		},
 		body: JSON.stringify(response),
 	}
 }
