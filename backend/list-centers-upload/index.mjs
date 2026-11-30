@@ -13,6 +13,8 @@ export const handler = async (event) => {
       SELECT donationCenterId,
             name,
             streetAddress
+            latitude,
+            longitude
       FROM donazion.DonationCenters
       ORDER BY name, donationCenterId
     `)

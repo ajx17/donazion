@@ -2,6 +2,7 @@
 
 import { DonationCenter } from "./donationCenter"
 import { useState, useEffect } from 'react'
+import DonationCenterMap from './donationCenterMap'
 
 export default function DonationCentersPage() {
 
@@ -57,6 +58,7 @@ export default function DonationCentersPage() {
   return (
     <main>
         <h1>Find Donation Centers</h1>
+        <DonationCenterMap />
         
             {/* display the centers array with centerName / itemCount / inventoryValue */}
 
