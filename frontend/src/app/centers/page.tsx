@@ -13,6 +13,7 @@ export default function DonationCentersPage() {
     const [startPage, setStartPage] = useState(0)
     const pageSize = 5
     const visibleCenters = centers.slice(startPage, startPage + pageSize)
+    const [selectedCenter, setSelectedCenter] = useState<DonationCenter>()
 
 
     useEffect(() => {
@@ -54,6 +55,9 @@ export default function DonationCentersPage() {
         }
     }
 
+    const selectDonationCenter = (center : DonationCenter) => {
+
+    }
   return (
     <main>
         <h1>Find Donation Centers</h1>
@@ -70,7 +74,7 @@ export default function DonationCentersPage() {
             ) : (
             <ul>
                 {visibleCenters.map(center => (
-                    <li key={center.donationCenterId} style={{ marginBottom: '12px' }}>
+                    <li key={center.donationCenterId} style={{ marginBottom: '12px' }}><button></button>
                         Center Name: {center.name} - Address: {center.streetAddress}
                     </li>
                 ))}
@@ -79,6 +83,7 @@ export default function DonationCentersPage() {
 
         <button type="button" className="button mt-3" onClick={previousPage}disabled={startPage === 0}>Previous</button>
         <button type="button" className="button mt-3" onClick={nextPage}disabled={startPage + pageSize >= centers.length}>Next</button>
+        <br></br><button type="button" onClick={selectDonationCenter}>Prepare Box</button>
     </main>
   )
 }
