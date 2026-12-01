@@ -8,10 +8,7 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME
 })
 
-const stagingOrigin = 'https://staging.d1t510xexmmy5y.amplifyapp.com'
-
 export const handler = async (event) => {
-  const origin = event?.headers?.origin ?? event?.headers?.Origin
   const [centers] = await pool.query(`
       SELECT donationCenterId,
             name,
@@ -22,10 +19,20 @@ export const handler = async (event) => {
       ORDER BY name, donationCenterId
     `)
 
+  const ALLOWED_ORIGINS = [
+    'https://staging.d1t510xexmmy5y.amplifyapp.com',
+    'http://localhost:3000',
+  ]
+
+  const origin = event?.headers?.origin || event?.headers?.Origin
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]
+
   return {
     statusCode: 200,
     headers: {
-      'Access-Control-Allow-Origin': origin === 'http://localhost:3000' ? origin : stagingOrigin,
+      'Access-Control-Allow-Origin': allowOrigin,
       'Vary': 'Origin'
     },
     body: JSON.stringify({ donationCenters: centers })

@@ -10,15 +10,28 @@ const MAX_ROWS = 1000
 const HEADER = ['name', 'lowprice', 'highprice']
 
 // Every response carries the CORS header so the browser lets the page read errors too
-export const respond = (statusCode, body) => ({
-  statusCode,
-  headers: {
-    'Access-Control-Allow-Origin': 'http://localhost:3000',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST,OPTIONS'
-  },
-  body: JSON.stringify(body)
-})
+const ALLOWED_ORIGINS = [
+  'https://staging.d1t510xexmmy5y.amplifyapp.com',
+  'http://localhost:3000',
+]
+
+export const respond = (statusCode, body, event) => {
+  const origin = event?.headers?.origin || event?.headers?.Origin
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]
+
+  return {
+    statusCode,
+    headers: {
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'POST,OPTIONS',
+      'Vary': 'Origin'
+    },
+    body: JSON.stringify(body)
+  }
+}
 
 // Thrown for anything the user can fix (400 errors)
 class UploadError extends Error {}
@@ -124,11 +137,11 @@ export const uploadCategoryItems = async (event, db) => {
       'INSERT INTO CategoryItems (name, category, lowPrice, highPrice) VALUES ?',
       [items.map((i) => [i.name, categoryName, i.lowPrice, i.highPrice])]
     )
-    return respond(200, { category: categoryName, items: items.map((i) => i.name) })
+    return respond(200, { category: categoryName, items: items.map((i) => i.name) }, event)
   } catch (err) {
-    if (err instanceof UploadError) return respond(400, { error: err.message })
-    if (err.code === 'ER_DUP_ENTRY') return respond(400, { error: 'An item in the file is already in the catalog' })
-    if (err.code === 'ER_NO_REFERENCED_ROW_2') return respond(400, { error: 'Category does not exist' })
+    if (err instanceof UploadError) return respond(400, { error: err.message }, event)
+    if (err.code === 'ER_DUP_ENTRY') return respond(400, { error: 'An item in the file is already in the catalog' }, event)
+    if (err.code === 'ER_NO_REFERENCED_ROW_2') return respond(400, { error: 'Category does not exist' }, event)
     console.error('uploadCategoryItems failed:', err)
     return respond(500, { error: 'Could not upload items.' })
   }

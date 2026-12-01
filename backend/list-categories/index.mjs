@@ -4,23 +4,36 @@
 import mysql from 'mysql2/promise'
 
 // Every response carries the CORS header so the browser lets the page read it
-export const respond = (statusCode, body) => ({
-  statusCode,
-  headers: {
-    'Access-Control-Allow-Origin': 'http://localhost:3000',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'GET,OPTIONS'
-  },
-  body: JSON.stringify(body)
-})
+const ALLOWED_ORIGINS = [
+  'https://staging.d1t510xexmmy5y.amplifyapp.com',
+  'http://localhost:3000',
+]
 
-export const listCategories = async (db) => {
+export const respond = (statusCode, body, event) => {
+  const origin = event?.headers?.origin || event?.headers?.Origin
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]
+
+  return {
+    statusCode,
+    headers: {
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'GET,OPTIONS',
+      'Vary': 'Origin'
+    },
+    body: JSON.stringify(body)
+  }
+}
+
+export const listCategories = async (db, event) => {
   try {
     const [rows] = await db.query('SELECT name FROM Categories ORDER BY name')
-    return respond(200, { categories: rows.map((row) => row.name) })
+    return respond(200, { categories: rows.map((row) => row.name) }, event)
   } catch (err) {
     console.error('listCategories failed:', err)
-    return respond(500, { error: 'Could not load categories.' })
+    return respond(500, { error: 'Could not load categories.' }, event)
   }
 }
 
@@ -37,4 +50,4 @@ const getPool = () => {
   return pool
 }
 
-export const handler = async () => listCategories(getPool())
+export const handler = async (event) => listCategories(getPool(), event)
