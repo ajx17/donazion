@@ -55,9 +55,6 @@ export default function DonationCentersPage() {
         }
     }
 
-    const selectDonationCenter = (center : DonationCenter) => {
-
-    }
   return (
     <main>
         <h1>Find Donation Centers</h1>
@@ -72,18 +69,30 @@ export default function DonationCentersPage() {
         ) : centers.length === 0 ? (
             <p>No donation centers have registered yet.</p>
             ) : (
-            <ul>
-                {visibleCenters.map(center => (
-                    <li key={center.donationCenterId} style={{ marginBottom: '12px' }}><button></button>
-                        Center Name: {center.name} - Address: {center.streetAddress}
-                    </li>
-                ))}
-            </ul> 
+        <ul>
+            {visibleCenters.map(center => (
+                <li
+                    key={center.donationCenterId}
+                    onClick={() => setSelectedCenter(center)}
+                    style={{
+                        marginBottom: '12px',
+                        backgroundColor:
+                            selectedCenter?.donationCenterId === center.donationCenterId
+                                ? '#8ce0ff'
+                                : 'transparent',
+                     }}
+                >
+                Center Name: {center.name} - Address: {center.streetAddress}
+                </li>
+            ))}
+        </ul>
         )}    
 
         <button type="button" className="button mt-3" onClick={previousPage}disabled={startPage === 0}>Previous</button>
         <button type="button" className="button mt-3" onClick={nextPage}disabled={startPage + pageSize >= centers.length}>Next</button>
-        <br></br><button type="button" onClick={selectDonationCenter}>Prepare Box</button>
+        <br></br><button type="button">
+            {selectedCenter ? `Prepare Box for ${selectedCenter.name}` : 'Prepare Box'}
+        </button>
     </main>
   )
 }
