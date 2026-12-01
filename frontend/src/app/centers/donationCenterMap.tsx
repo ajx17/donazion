@@ -1,10 +1,12 @@
 'use client'
-
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
+import type { LeafletMap } from 'leaflet'
 import 'leaflet/styles.css'
 
 export default function DonationCenterMap() {
     const mapContainer = useRef<HTMLDivElement | null>(null)
+    const mapRef = useRef<LeafletMap | null>(null)
+    const [zip, setZip] = useState('')
     
     useEffect(() => 
     {   
@@ -19,8 +21,11 @@ export default function DonationCenterMap() {
 
             const map = new leaflet.LeafletMap(mapContainer.current)
 
+            mapRef.current = map
+
             cleanup = () => {
                 map.remove()
+                mapRef.current = null
             }
 
             map.setView([42.2626, -71.8023], 12)
@@ -73,10 +78,22 @@ export default function DonationCenterMap() {
     
     }, [])
 
+    const showMap = () => {
+        if (zip.trim() === '01609') {
+            mapRef.current?.setView([42.28, -71.83], 11)
+        }
+    }
+
     return (
-        <div
-            ref={mapContainer}
-            style={{ height: '400px', width: '100%', maxWidth: '600px'}}
-        />
+        <div>
+            <label htmlFor="map-zip">ZIP code: </label>
+            <input id="map-zip" type="text" inputMode="numeric" value={zip} onChange={event => setZip(event.target.value)} />
+            <button type="button" onClick={showMap}>Show Map</button>
+
+            <div
+                ref={mapContainer}
+                style={{ height: '400px', width: '100%', maxWidth: '600px'}}
+            />
+        </div>
     )
 }
