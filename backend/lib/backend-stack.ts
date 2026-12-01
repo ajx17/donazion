@@ -15,7 +15,7 @@ const EXISTING = {
   dbSecurityGroupId: 'sg-0c4493731b9d8edba',
 };
 
-const ALLOWED_ORIGINS = ['http://localhost:3000'];
+const ALLOWED_ORIGINS = apigateway.Cors.ALL_ORIGINS;
 
 // Read from backend/.env
 const DB_KEYS = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'] as const;
@@ -91,10 +91,12 @@ export class BackendStack extends cdk.Stack {
     addUseCase('UploadCategoryItems', 'upload-category-items', 'POST', 'uploadCategoryItems');
     addUseCase('RemoveDonationCenter', 'remove-donation-center', 'POST', 'removeDonationCenter');
     addUseCase('RegisterDonationCenter', 'lib/register-dc', 'POST', 'registerDonationCenter', 'register-dc');
+    addUseCase('ListDonationCenters', 'list-centers-upload', 'GET', 'listDonationCenters', 'index')
+    addUseCase('ShowOrganizationDashboard', 'show-organization-dashboard', 'GET', 'showOrganizationDashboard', 'index')
     addUseCase('ShowCenterDashboard', 'show-center-dashboard', 'POST', 'showDonationCenterDashboard');
 
     // Bump when routes change
-    const apiRevision = 5;
+    const apiRevision = 7;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,

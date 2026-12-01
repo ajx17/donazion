@@ -6,15 +6,29 @@
 import mysql from 'mysql2/promise'
 
 // every response carries the CORS header, errors included, otherwise the browser reports a CORS failure instead of showing our error message
-export const respond = (statusCode, body) => ({
-  statusCode,
-  headers: {
-    'Access-Control-Allow-Origin': 'http://localhost:3000',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Allow-Methods': 'POST,OPTIONS'
-  },
-  body: JSON.stringify(body)
-})
+// same as Remove DonationCenter: send back the caller's address if it's one of ours (Amplify or localhost)
+const ALLOWED_ORIGINS = [
+  'https://staging.d1t510xexmmy5y.amplifyapp.com',
+  'http://localhost:3000',
+]
+
+export const respond = (statusCode, body, event) => {
+  const origin = event?.headers?.origin || event?.headers?.Origin
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]
+
+  return {
+    statusCode,
+    headers: {
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Methods': 'POST,OPTIONS',
+      'Vary': 'Origin'
+    },
+    body: JSON.stringify(body)
+  }
+}
 
 // gets the username out of the request body, or returns null if its missing or empty
 export const readUsername = (event) => {
@@ -35,7 +49,7 @@ export const readUsername = (event) => {
 export const showCenterDashboard = async (event, db) => {
   const username = readUsername(event)
   if (username === null) {
-    return respond(400, { error: 'Username is required' })
+    return respond(400, { error: 'Username is required' }, event)
   }
 
   let rows
@@ -54,11 +68,11 @@ export const showCenterDashboard = async (event, db) => {
     )
   } catch (err) {
     console.error('showCenterDashboard failed:', err)
-    return respond(500, { error: 'Could not load the dashboard.' })
+    return respond(500, { error: 'Could not load the dashboard.' }, event)
   }
 
   if (rows.length === 0) {
-    return respond(400, { error: 'Donation Center does not exist' })
+    return respond(400, { error: 'Donation Center does not exist' }, event)
   }
 
   const center = rows[0]
@@ -67,7 +81,7 @@ export const showCenterDashboard = async (event, db) => {
     name: center.name,
     totalItemCount: Number(center.totalItemCount),
     totalInventoryValue: Number(center.totalInventoryValue)
-  })
+  }, event)
 }
 
 // the pool is created on the first request and reused for later requests, which also avoids "Too many connections".

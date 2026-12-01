@@ -10,17 +10,28 @@ const pool = mysql.createPool({
 
 export const handler = async (event) => {
     
-    const [dashboard] = await pool.query(`
-        SELECT
-            (SELECT COUNT(*) FROM donazion.DonationCenters) AS donationCenters,
-            (SELECT COUNT(*) FROM donazion.Categories) AS categories,
-            (SELECT COUNT(*) FROM donazion.CategoryItems) AS categoryItems
-    `)
+  const [dashboard] = await pool.query(`
+      SELECT
+          (SELECT COUNT(*) FROM donazion.DonationCenters) AS donationCenters,
+          (SELECT COUNT(*) FROM donazion.Categories) AS categories,
+          (SELECT COUNT(*) FROM donazion.CategoryItems) AS categoryItems
+  `)
+
+  const ALLOWED_ORIGINS = [
+  'https://staging.d1t510xexmmy5y.amplifyapp.com',
+  'http://localhost:3000',
+  ] 
+
+  const origin = event?.headers?.origin || event?.headers?.Origin
+  const allowOrigin = ALLOWED_ORIGINS.includes(origin)
+    ? origin
+    : ALLOWED_ORIGINS[0]
 
   return {
     statusCode: 200,
     headers: {
-      'Access-Control-Allow-Origin': 'http://localhost:3000'
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Vary': 'Origin'
     },
     body: JSON.stringify(dashboard[0])
   }

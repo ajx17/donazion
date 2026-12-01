@@ -1,0 +1,1 @@
+export const AMPLIFY_URL = "staging.d1t510xexmmy5y.amplifyapp.com"
