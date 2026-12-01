@@ -1,0 +1,13 @@
+{
+  "name": "show-center-dashboard",
+  "version": "1.0.0",
+  "description": "Lambda for the Show Dashboard (DonationCenter) use case (POST /showDonationCenterDashboard)",
+  "main": "index.mjs",
+  "scripts": {
+    "zip": "rm -f ../show-center-dashboard.zip && zip -r ../show-center-dashboard.zip index.mjs package.json node_modules",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
