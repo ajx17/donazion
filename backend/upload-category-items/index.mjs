@@ -143,7 +143,7 @@ export const uploadCategoryItems = async (event, db) => {
     if (err.code === 'ER_DUP_ENTRY') return respond(400, { error: 'An item in the file is already in the catalog' }, event)
     if (err.code === 'ER_NO_REFERENCED_ROW_2') return respond(400, { error: 'Category does not exist' }, event)
     console.error('uploadCategoryItems failed:', err)
-    return respond(500, { error: 'Could not upload items.' })
+    return respond(500, { error: 'Could not upload items.' }, event)
   }
 }
 
