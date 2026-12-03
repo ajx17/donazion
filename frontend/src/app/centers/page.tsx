@@ -90,8 +90,17 @@ export default function DonationCentersPage() {
 
         <button type="button" className="button mt-3" onClick={previousPage}disabled={startPage === 0}>Previous</button>
         <button type="button" className="button mt-3" onClick={nextPage}disabled={startPage + pageSize >= centers.length}>Next</button>
-        <br></br><button type="button">
-            {selectedCenter ? `Prepare Box for ${selectedCenter.name}` : 'Prepare Box'}
+        <br></br>
+        <button
+            type="button"
+            disabled={!selectedCenter}
+            onClick={() => {
+                if (!selectedCenter) return
+                sessionStorage.setItem('selectedCenter', JSON.stringify(selectedCenter))
+                window.location.href = "/box"
+            }}
+        >
+            {selectedCenter ? "Prepare Box for " + selectedCenter.name : "Prepare Box"}
         </button>
     </main>
   )
