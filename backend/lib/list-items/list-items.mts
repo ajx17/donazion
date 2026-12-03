@@ -72,8 +72,8 @@ export const handler = async (event: any): Promise<any> => {
 	try {
 		// Adjust table/column names to match your schema
 		const [rows] = await pool.query(
-			`SELECT id, name, low_price AS lowPrice, high_price AS highPrice
-			 FROM Items
+			`SELECT itemId as id, name, lowPrice, highPrice
+			 FROM CategoryItems
 			 WHERE category = ?
 			 ORDER BY name`,
 			[category]

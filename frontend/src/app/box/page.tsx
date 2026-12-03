@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { DonationCenter } from '../centers/donationCenter'
+import { boxItem, Model } from './boxItem'
 import { instance } from './../aws'
 
 type Item = {
@@ -22,17 +23,28 @@ export default function BoxPage() {
     const [selectedItemId, setSelectedItemId] = useState('')
     const [value, setValue] = useState('')
 
-    // Derived from state, so it can never get out of sync with the list
+    const [box, setBox] = useState<Model>(() => new Model())
+
     const selectedItem = items.find((item) => String(item.id) === selectedItemId)
 
-    // Load the selected center once on mount
+    const numericValue = Number(value)
+    const canAdd =
+        selectedItem !== undefined &&
+        value !== '' &&
+        Number.isFinite(numericValue) &&
+        numericValue >= selectedItem.lowPrice &&
+        numericValue <= selectedItem.highPrice
+
+    const boxTotal = box.boxItems.reduce((sum, entry) => sum + entry.price, 0)
+
+    // Get Donation Center
     useEffect(() => {
         const stored = sessionStorage.getItem('selectedCenter')
         if (stored) setCenter(JSON.parse(stored))
         setLoaded(true)
     }, [])
 
-    // Load categories once on mount
+    // Get Categories
     useEffect(() => {
         const controller = new AbortController()
 
@@ -46,7 +58,7 @@ export default function BoxPage() {
         return () => controller.abort()
     }, [])
 
-    // Load items whenever the selected category changes
+    // Get Items once Category is selected
     useEffect(() => {
         setSelectedItemId('')
         setValue('')
@@ -72,10 +84,29 @@ export default function BoxPage() {
         return () => controller.abort()
     }, [selectedCategory])
 
-    // Clear the value when a different item is picked
     useEffect(() => {
         setValue('')
     }, [selectedItemId])
+
+    // React only re-renders when state is a NEW object, so each update
+    // builds a new Model instead of pushing into the existing one.
+    const updateBox = (newBoxItems: boxItem[]) => {
+        const next = new Model()
+        next.boxItems = newBoxItems
+        setBox(next)
+    }
+
+    const addToBox = () => {
+        if (!selectedItem || !canAdd) return
+
+        updateBox([
+            ...box.boxItems,
+            new boxItem(selectedCategory, selectedItem.name, numericValue),
+        ])
+
+        setSelectedItemId('')
+        setValue('')
+    }
 
     if (!loaded) return <p>Loading...</p>
     if (!center) return <p>No donation center selected.</p>
@@ -87,6 +118,20 @@ export default function BoxPage() {
 
             <div id="box-items">
                 <h2>Items in the box</h2>
+                {box.boxItems.length === 0 ? (
+                    <p>No items yet.</p>
+                ) : (
+                    <>
+                        <ul>
+                            {box.boxItems.map((entry, index) => (
+                                <li key={index}>
+                                    {entry.item} ({entry.category}): ${entry.price}
+                                </li>
+                            ))}
+                        </ul>
+                        <p>Total value: ${boxTotal}</p>
+                    </>
+                )}
             </div>
 
             <div id="add-item">
@@ -128,6 +173,10 @@ export default function BoxPage() {
                     max={selectedItem?.highPrice}
                     disabled={!selectedItem}
                 />
+
+                <button type="button" onClick={addToBox} disabled={!canAdd}>
+                    Add to box
+                </button>
             </div>
         </main>
     )

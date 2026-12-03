@@ -94,6 +94,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('ListDonationCenters', 'list-centers-upload', 'GET', 'listDonationCenters', 'index')
     addUseCase('ShowOrganizationDashboard', 'show-organization-dashboard', 'GET', 'showOrganizationDashboard', 'index')
     addUseCase('ShowCenterDashboard', 'show-center-dashboard', 'POST', 'showDonationCenterDashboard');
+    addUseCase('ListItems', 'lib/list-items', 'POST', 'listItems', 'list-items');
 
     // Bump when routes change
     const apiRevision = 7;
