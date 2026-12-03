@@ -1,0 +1,13 @@
+{
+  "name": "remove-category-item",
+  "version": "1.0.0",
+  "description": "Lambda for the Remove Category Item use case (POST /removeCategoryItem)",
+  "main": "index.mjs",
+  "scripts": {
+    "zip": "rm -f ../remove-category-item.zip && zip -r ../remove-category-item.zip index.mjs package.json node_modules",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
