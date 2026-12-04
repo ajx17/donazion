@@ -99,6 +99,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('RemoveCategory', 'remove-category', 'POST', 'removeCategory');
     addUseCase('RemoveCategoryItem', 'remove-category-item', 'POST', 'removeCategoryItem');
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
+    addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
 
     // Bump when routes change
     const apiRevision = 11;

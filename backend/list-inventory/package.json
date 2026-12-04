@@ -1,0 +1,9 @@
+{
+  "name": "list-inventory",
+  "version": "1.0.0",
+  "description": "Lambda for the List Inventory use case (GET /listInventory)",
+  "main": "index.mjs",
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
