@@ -1,4 +1,5 @@
 'use client'
+import SearchByWishlist from './searchByWishlist'
 
 import { DonationCenter } from "./donationCenter"
 import { useState, useEffect } from 'react'
@@ -14,6 +15,7 @@ export default function DonationCentersPage() {
     const [startPage, setStartPage] = useState(0)
     const pageSize = 5
     const visibleCenters = centers.slice(startPage, startPage + pageSize)
+    const [selectedCenter, setSelectedCenter] = useState<DonationCenter>()
 
 
     useEffect(() => {
@@ -64,6 +66,9 @@ export default function DonationCentersPage() {
             {/* display the centers array with centerName / itemCount / inventoryValue */}
 
             {/* future implementation of key={centers.centerID} for searching or filtering */}
+            <SearchByWishlist selectedCenter={selectedCenter} onSelect={setSelectedCenter} />
+
+<h2>All Donation Centers</h2>
         {loading? (
             <p>Loading donation centers...</p>
         ) : error ? (
@@ -71,17 +76,39 @@ export default function DonationCentersPage() {
         ) : centers.length === 0 ? (
             <p>No donation centers have registered yet.</p>
             ) : (
-            <ul>
-                {visibleCenters.map(center => (
-                    <li key={center.donationCenterId} style={{ marginBottom: '12px' }}>
-                        Center Name: {center.name} - Address: {center.streetAddress}
-                    </li>
-                ))}
-            </ul> 
+        <ul>
+            {visibleCenters.map(center => (
+                <li
+                    key={center.donationCenterId}
+                    onClick={() => setSelectedCenter(center)}
+                    style={{
+                        marginBottom: '12px',
+                        backgroundColor:
+                            selectedCenter?.donationCenterId === center.donationCenterId
+                                ? '#8ce0ff'
+                                : 'transparent',
+                     }}
+                >
+                Center Name: {center.name} - Address: {center.streetAddress}
+                </li>
+            ))}
+        </ul>
         )}    
 
         <button type="button" className="button mt-3" onClick={previousPage}disabled={startPage === 0}>Previous</button>
         <button type="button" className="button mt-3" onClick={nextPage}disabled={startPage + pageSize >= centers.length}>Next</button>
+        <br></br>
+        <button
+            type="button"
+            disabled={!selectedCenter}
+            onClick={() => {
+                if (!selectedCenter) return
+                sessionStorage.setItem('selectedCenter', JSON.stringify(selectedCenter))
+                window.location.href = "/box"
+            }}
+        >
+            {selectedCenter ? "Prepare Box for " + selectedCenter.name : "Prepare Box"}
+        </button>
     </main>
   )
 }

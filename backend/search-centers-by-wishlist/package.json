@@ -1,0 +1,13 @@
+{
+  "name": "search-centers-by-wishlist",
+  "version": "1.0.0",
+  "description": "Lambda for the Search DonationCenters by Wishlist use case (GET /searchDonationCentersByWishlist)",
+  "main": "index.mjs",
+  "scripts": {
+    "zip": "rm -f ../search-centers-by-wishlist.zip && zip -r ../search-centers-by-wishlist.zip index.mjs package.json node_modules",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
