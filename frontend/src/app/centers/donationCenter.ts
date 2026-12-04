@@ -2,6 +2,8 @@ export class DonationCenter {
     donationCenterId: number
     name: string
     streetAddress: string
+    latitude?: number
+    longitude?: number
 
     constructor(id: number, name: string, streetAddress: string) {
         this.donationCenterId = id

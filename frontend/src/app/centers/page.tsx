@@ -17,6 +17,7 @@ export default function DonationCentersPage() {
 
 
     useEffect(() => {
+        
         const loadCenters = async () => {
             try {
 
@@ -58,7 +59,7 @@ export default function DonationCentersPage() {
   return (
     <main>
         <h1>Find Donation Centers</h1>
-        <DonationCenterMap />
+        <DonationCenterMap centers={centers}/>
         
             {/* display the centers array with centerName / itemCount / inventoryValue */}
 

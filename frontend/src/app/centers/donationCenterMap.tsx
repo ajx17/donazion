@@ -2,10 +2,12 @@
 import { useRef, useEffect, useState } from 'react'
 import type { LeafletMap } from 'leaflet'
 import 'leaflet/styles.css'
+import type { DonationCenter } from './donationCenter'
 
-export default function DonationCenterMap() {
+export default function DonationCenterMap({ centers }: { centers: DonationCenter[] }) {
     const mapContainer = useRef<HTMLDivElement | null>(null)
     const mapRef = useRef<LeafletMap | null>(null)
+    const [readyMap, setReadyMap] = useState<LeafletMap | null>(null)
     const [zip, setZip] = useState('')
     
     useEffect(() => 
@@ -40,6 +42,8 @@ export default function DonationCenterMap() {
 
             )
             tiles.addTo(map)
+
+            setReadyMap(map)
             
             const sampleCenters = [
                 {
@@ -78,9 +82,65 @@ export default function DonationCenterMap() {
     
     }, [])
 
-    const showMap = () => {
-        if (zip.trim() === '01609') {
-            mapRef.current?.setView([42.28, -71.83], 11)
+    useEffect(() => {
+        if (!readyMap) return
+
+        let cancelled = false
+        const removeMarkers: (() => void)[] = []
+
+        const drawMarkers = async () => {
+            const leaflet = await import('leaflet')
+            if (cancelled) return
+
+            centers.forEach(center => {
+                const { latitude, longitude } = center
+                if (typeof latitude !== 'number' || typeof longitude !== 'number') return
+                if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return
+
+                const marker = new leaflet.Marker([latitude, longitude])
+                marker.addTo(readyMap)
+
+                const popup = document.createElement('span')
+                popup.textContent = center.name
+                marker.bindPopup(popup)
+
+                removeMarkers.push(() => marker.remove())
+            })
+        }
+
+        drawMarkers().catch(console.error)
+
+        return () => {
+            cancelled = true
+            removeMarkers.forEach(remove => remove())
+        }
+    }, [readyMap, centers])
+
+    const showMap = async () => {
+        
+        const postalCode = zip.trim()
+        if (!/^\d{5}$/.test(postalCode)) return
+
+        const url = `https://nominatim.openstreetmap.org/search?postalcode=${postalCode}&countrycodes=us&format=json&limit=1`
+
+        try {
+            const response = await fetch(url)
+            if (!response.ok) throw new Error(`ZIP lookup failed: ${response.status}`)
+
+            const results = await response.json()
+            const match = results[0]
+            if (!match) {
+                alert('No location found for that ZIP code.')
+                return
+        }
+
+            const latitude = Number(match.lat)
+            const longitude = Number(match.lon)
+
+            mapRef.current?.setView([latitude, longitude], 13)
+        } catch (error) {
+            console.error('Could not look up ZIP code:', error)
+            alert('Could not look up that ZIP code. Please try again.')
         }
     }
 
