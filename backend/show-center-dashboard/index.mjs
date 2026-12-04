@@ -22,7 +22,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
       'Access-Control-Allow-Methods': 'POST,OPTIONS',
       'Vary': 'Origin'
     },
@@ -30,26 +30,12 @@ export const respond = (statusCode, body, event) => {
   }
 }
 
-// gets the username out of the request body, or returns null if its missing or empty
-export const readUsername = (event) => {
-  let body
-  try {
-    body = typeof event?.body === 'string' ? JSON.parse(event.body) : event?.body
-  } catch {
-    return null
-  }
-  const username = body?.username
-  if (typeof username !== 'string') return null
-  const trimmed = username.trim()
-  return trimmed === '' ? null : trimmed
-}
-
 // ShowCenterDashboardController.show: finds the center by username and adds up its inventory
 // the inventory is every item in this centers completed boxes, boxes still being packed dont count yet
 export const showCenterDashboard = async (event, db) => {
-  const username = readUsername(event)
-  if (username === null) {
-    return respond(400, { error: 'Username is required' }, event)
+  const username = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (!username) {
+    return respond(401, { error: 'Unauthorized' }, event)
   }
 
   let rows

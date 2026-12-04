@@ -21,16 +21,18 @@ export default function DonationCenterDashboard() {
     const [dashboardError, setDashboardError] = useState<string | null>(null);
     const [dashboardLoading, setDashboardLoading] = useState(false);
 
-    const username = auth.user?.profile["cognito:username"] as string | undefined;
+    const token = auth.user?.id_token;
 
     useEffect(() => {
-        if (!auth.isAuthenticated || !username) return;
+        if (!auth.isAuthenticated || !token) return;
 
         let cancelled = false;
         setDashboardLoading(true);
         setDashboardError(null);
 
-        instance.post('/showDonationCenterDashboard', { username })
+        instance.post('/showDonationCenterDashboard', {}, {
+            headers: { Authorization: token }
+        })
             .then((response) => {
                 if (!cancelled) setDashboard(response.data as DashboardData);
             })
@@ -43,7 +45,7 @@ export default function DonationCenterDashboard() {
             });
 
         return () => { cancelled = true; };
-    }, [auth.isAuthenticated, username]);
+    }, [auth.isAuthenticated, token]);
 
     if (auth.isLoading) {
         return <div>Dashboard Loading - try refreshing...</div>;
