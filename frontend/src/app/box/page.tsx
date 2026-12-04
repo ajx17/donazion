@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { DonationCenter } from '../centers/donationCenter'
 import { boxItem, Model } from './boxItem'
 import { instance } from './../aws'
+import CompleteDonation from './complete-donation'
 
 type Item = {
     id: number
@@ -101,7 +102,7 @@ export default function BoxPage() {
 
         updateBox([
             ...box.boxItems,
-            new boxItem(selectedCategory, selectedItem.name, numericValue),
+            new boxItem(selectedCategory, selectedItem.name, numericValue, selectedItem.id),
         ])
 
         setSelectedItemId('')
@@ -133,6 +134,12 @@ export default function BoxPage() {
                     </>
                 )}
             </div>
+
+            <CompleteDonation
+                donationCenterId={center.donationCenterId}
+                boxItems={box.boxItems}
+                onCompleted={() => updateBox([])}
+            />
 
             <div id="add-item">
                 <h2>Add an Item</h2>

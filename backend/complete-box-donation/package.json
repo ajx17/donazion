@@ -1,0 +1,9 @@
+{
+  "name": "complete-box-donation",
+  "version": "1.0.0",
+  "description": "Lambda for the Complete Box Donation use case (POST /completeBoxDonation)",
+  "main": "index.mjs",
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
