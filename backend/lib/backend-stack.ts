@@ -95,9 +95,10 @@ export class BackendStack extends cdk.Stack {
     addUseCase('ShowOrganizationDashboard', 'show-organization-dashboard', 'GET', 'showOrganizationDashboard', 'index')
     addUseCase('ShowCenterDashboard', 'show-center-dashboard', 'POST', 'showDonationCenterDashboard');
     addUseCase('ListItems', 'lib/list-items', 'POST', 'listItems', 'list-items');
+    addUseCase('CompleteBoxDonation', 'complete-box-donation', 'POST', 'completeBoxDonation');
 
     // Bump when routes change
-    const apiRevision = 7;
+    const apiRevision = 8;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
