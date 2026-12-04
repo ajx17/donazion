@@ -75,14 +75,6 @@ export class BackendStack extends cdk.Stack {
         securityGroups: [dbSecurityGroup],
       });
 
-      if (functionName === 'RegisterDonationCenter') {
-        const deployedAsset = 'f29b3e035c1d4eba03ea978bf816b6a0a1f593876fca2b082ee226960b9f82ad';
-        const cfnFunction = fn.node.defaultChild as lambda.CfnFunction;
-
-        cfnFunction.addPropertyOverride('Code.S3Key', `${deployedAsset}.zip`);
-        cfnFunction.addMetadata('aws:asset:path', `asset.${deployedAsset}`);
-      }
-
       const resource = api.root.addResource(routePath, {
         defaultCorsPreflightOptions: {
           allowOrigins: ALLOWED_ORIGINS,
