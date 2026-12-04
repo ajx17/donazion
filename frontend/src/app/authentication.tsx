@@ -13,7 +13,7 @@ const cognitoAuthConfig = {
   client_id: "3nc95kbmejk8mrh69bs7g7gu26",
   redirect_uri: siteUrl,
   response_type: "code",
-  scope: "email openid",
+  scope: "email openid aws.cognito.signin.user.admin",
 };
 
 
