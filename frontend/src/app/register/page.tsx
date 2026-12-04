@@ -85,9 +85,9 @@ export default function RegisterPage() {
 
     return (
     <main>
-        <h1>Register</h1>
+        <h1>Please "Create an Account" to Register</h1>
         <div>
-          <button onClick={() => auth.signinRedirect()}>Register</button>
+          <button onClick={() => auth.signinRedirect()}>Create an Account</button>
         </div>
     </main>
     );

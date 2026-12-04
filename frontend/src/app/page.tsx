@@ -19,7 +19,7 @@ export default function Home() {
 
   if (auth.isAuthenticated) {
     if ((auth.user?.profile["cognito:username"] as string) === "donazion") {
-      window.location.href = "/dashboard";
+      window.location.href = "/org/dashboard";
     } else {
       window.location.href = "/center/dashboard";
     }
@@ -45,9 +45,14 @@ export default function Home() {
     <div className={styles.page}>
       <main className={styles.main}>
         <div>
+          <p>I want to donate</p>
           <button onClick={() => window.location.href = "/centers"}>Find Donation Centers</button><br></br>
+          <p>_______________________</p>
+          <p>I have an account</p>
           <button onClick={() => auth.signinRedirect()}>Log In</button>
-          
+          <p>_______________________</p>
+          <p>My center is not listed</p>
+          <button onClick={() => window.location.href = "/register"}>Register Donation Center</button><br></br>
         </div>
       </main>
     </div>
