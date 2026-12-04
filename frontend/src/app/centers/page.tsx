@@ -3,6 +3,7 @@ import SearchByWishlist from './searchByWishlist'
 
 import { DonationCenter } from "./donationCenter"
 import { useState, useEffect } from 'react'
+import DonationCenterMap from './donationCenterMap'
 
 export default function DonationCentersPage() {
 
@@ -18,6 +19,7 @@ export default function DonationCentersPage() {
 
 
     useEffect(() => {
+        
         const loadCenters = async () => {
             try {
 
@@ -59,6 +61,7 @@ export default function DonationCentersPage() {
   return (
     <main>
         <h1>Find Donation Centers</h1>
+        <DonationCenterMap centers={centers}/>
         
             {/* display the centers array with centerName / itemCount / inventoryValue */}
 

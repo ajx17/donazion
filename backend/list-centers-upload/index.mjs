@@ -12,15 +12,17 @@ export const handler = async (event) => {
   const [centers] = await pool.query(`
       SELECT donationCenterId,
             name,
-            streetAddress
+            streetAddress,
+            latitude,
+            longitude
       FROM donazion.DonationCenters
       ORDER BY name, donationCenterId
     `)
 
   const ALLOWED_ORIGINS = [
-  'https://staging.d1t510xexmmy5y.amplifyapp.com',
-  'http://localhost:3000',
-  ] 
+    'https://staging.d1t510xexmmy5y.amplifyapp.com',
+    'http://localhost:3000',
+  ]
 
   const origin = event?.headers?.origin || event?.headers?.Origin
   const allowOrigin = ALLOWED_ORIGINS.includes(origin)
@@ -30,7 +32,8 @@ export const handler = async (event) => {
   return {
     statusCode: 200,
     headers: {
-      'Access-Control-Allow-Origin': allowOrigin
+      'Access-Control-Allow-Origin': allowOrigin,
+      'Vary': 'Origin'
     },
     body: JSON.stringify({ donationCenters: centers })
   }

@@ -101,7 +101,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
 
     // Bump when routes change
-    const apiRevision = 10;
+    const apiRevision = 11;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
