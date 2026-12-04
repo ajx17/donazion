@@ -1,4 +1,5 @@
 'use client'
+import SearchByWishlist from './searchByWishlist'
 
 import { DonationCenter } from "./donationCenter"
 import { useState, useEffect } from 'react'
@@ -62,6 +63,9 @@ export default function DonationCentersPage() {
             {/* display the centers array with centerName / itemCount / inventoryValue */}
 
             {/* future implementation of key={centers.centerID} for searching or filtering */}
+            <SearchByWishlist selectedCenter={selectedCenter} onSelect={setSelectedCenter} />
+
+<h2>All Donation Centers</h2>
         {loading? (
             <p>Loading donation centers...</p>
         ) : error ? (
