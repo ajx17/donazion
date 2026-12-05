@@ -42,18 +42,63 @@ export default function Home() {
 
 
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <div>
-          <p>I want to donate</p>
-          <button onClick={() => window.location.href = "/centers"}>Find Donation Centers</button><br></br>
-          <p>_______________________</p>
-          <p>I have an account</p>
-          <button onClick={() => auth.signinRedirect()}>Log In</button>
-          <p>_______________________</p>
-          <p>My center is not listed</p>
-          <button onClick={() => window.location.href = "/register"}>Register Donation Center</button><br></br>
-        </div>
+    <div className="page-shell">
+      <main className="page-container">
+        <section className="hero-card">
+          <h1 className="hero-title">
+            Optimizing donations of goods and equipment, one box at a time.
+          </h1>
+          <p className="hero-subtitle">
+            Find a donation center, pack a box, and get a receipt for your donated items.
+          </p>
+        </section>
+
+        <section className="card-grid">
+          <div className="card">
+            <div>
+              <h2 className="card-title">I want to donate</h2>
+              <p className="card-text">No account is needed.</p>
+            </div>
+            <div>
+              <button
+                className="btn-primary"
+                onClick={() => window.location.href = "/centers"}
+              >
+                Find Donation Centers
+              </button>
+            </div>
+          </div>
+
+          <div className="card">
+            <div>
+              <h2 className="card-title">I have an account</h2>
+              <p className="card-text">Organization or Donation Center staff.</p>
+            </div>
+            <div>
+              <button
+                className="btn-primary"
+                onClick={() => auth.signinRedirect()}
+              >
+                Log in
+              </button>
+            </div>
+          </div>
+
+          <div className="card">
+            <div>
+              <h2 className="card-title">My center is not listed</h2>
+              <p className="card-text">Register a new donation center.</p>
+            </div>
+            <div>
+              <button
+                className="btn-outline"
+                onClick={() => window.location.href = "/register"}
+              >
+                Register Donation Center
+              </button>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
