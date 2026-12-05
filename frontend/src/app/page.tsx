@@ -1,13 +1,41 @@
 'use client';
-import Image from "next/image";
-import styles from "./page.module.css";
+import { useEffect } from "react";
 import { signOutRedirect } from './auth'
+import { instance } from './aws'
 
 import { useAuth } from "react-oidc-context";
 
 export default function Home() {
 
   const auth = useAuth(); // login state
+  const username = auth.user?.profile["cognito:username"] as string | undefined;
+  const token = auth.user?.id_token;
+
+  useEffect(() => {
+    if (!auth.isAuthenticated) return;
+
+    if (username === "donazion") {
+      window.location.href = "/org/dashboard";
+      return;
+    }
+
+    if (!token) return;
+
+    instance
+      .post('/showDonationCenterDashboard', {}, {
+        headers: { Authorization: token },
+      })
+      .then(() => {
+        window.location.href = "/center/dashboard";
+      })
+      .catch((err) => {
+        if (err?.response?.status === 400) {
+          window.location.href = "/register";
+        } else {
+          window.location.href = "/center/dashboard";
+        }
+      });
+  }, [auth.isAuthenticated, username, token]);
 
   if (auth.isLoading) {
     return <div>Loading - try refreshing page...</div>;
@@ -18,22 +46,11 @@ export default function Home() {
   }
 
   if (auth.isAuthenticated) {
-    if ((auth.user?.profile["cognito:username"] as string) === "donazion") {
-      window.location.href = "/org/dashboard";
-    } else {
-      window.location.href = "/center/dashboard";
-    }
-
     return (
       <div>
         <p>Authentication Success... Redirecting</p>
-        <pre> Username: {auth.user?.profile["cognito:username"] as string}</pre>
+        <pre> Username: {username}</pre>
         <pre> Email: {auth.user?.profile.email} </pre>
-
-        {/* testing */}
-        {/* <pre> ID Token: {auth.user?.id_token} </pre>
-        <pre> Access Token: {auth.user?.access_token} </pre>
-        <pre> Refresh Token: {auth.user?.refresh_token} </pre> */}
 
         <button onClick={() => { auth.removeUser().then(() => signOutRedirect()) }}>Sign out</button>
       </div>
