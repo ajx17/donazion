@@ -1,6 +1,7 @@
 'use client'
 
 import {useState, useEffect} from 'react'
+import DonationCenters from './donation-centers'
 
 type DashboardTotals = {
     donationCenters: number
@@ -62,6 +63,8 @@ export default function OrganizationDashboardPage() {
                     <p>Category items: {totals.categoryItems}</p>
                 </div>
             )}
+
+            <DonationCenters />
         </main>
     )
 }

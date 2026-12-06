@@ -1,0 +1,9 @@
+{
+  "name": "list-locations",
+  "version": "1.0.0",
+  "description": "Lambda for the List DonationCenters (Organization) use case (GET /listLocations)",
+  "main": "index.mjs",
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}

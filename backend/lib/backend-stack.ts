@@ -100,9 +100,10 @@ export class BackendStack extends cdk.Stack {
     addUseCase('RemoveCategoryItem', 'remove-category-item', 'POST', 'removeCategoryItem');
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
     addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
+    addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
     // Bump when routes change
-    const apiRevision = 11;
+    const apiRevision = 12;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,

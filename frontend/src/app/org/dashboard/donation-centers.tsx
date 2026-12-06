@@ -1,0 +1,66 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { instance } from '../../aws'
+
+type Location = {
+  donationCenterID: number
+  name: string
+  streetAddress: string
+  totalItemCount: number
+  totalInventoryValue: number
+}
+type LocationsPage = { donationCenters: Location[]; page: number; totalPages: number }
+
+const PAGE_SIZE = 10
+
+// Organization Boundary: donationCenterList
+export default function DonationCenters() {
+  const [page, setPage] = useState(1)
+  // page ties a result to the request it answers, so an old response never shows on a new page
+  const [result, setResult] = useState<{ page: number; data?: LocationsPage; error?: string } | null>(null)
+
+  const loading = result?.page !== page
+  const data = loading ? undefined : result?.data
+  const error = loading ? undefined : result?.error
+
+  useEffect(() => {
+    let cancelled = false
+    instance.get<LocationsPage>('/listLocations', { params: { page, pageSize: PAGE_SIZE } })
+      .then((response) => {
+        if (!cancelled) setResult({ page, data: response.data })
+      })
+      .catch((err) => {
+        if (cancelled) return
+        console.error('Could not load donation centers:', err)
+        setResult({ page, error: err?.response?.data?.error ?? 'Could not load donation centers.' })
+      })
+    return () => { cancelled = true }
+  }, [page])
+
+  return (
+    <section>
+      <h2>Donation Centers</h2>
+      {loading ? (
+        <p>Loading donation centers...</p>
+      ) : error ? (
+        <p role="alert">{error}</p>
+      ) : data && data.donationCenters.length === 0 ? (
+        <p>No donation centers yet.</p>
+      ) : data && (
+        <>
+          <ul aria-label="Donation centers">
+            {data.donationCenters.map((center) => (
+              <li key={center.donationCenterID}>
+                {center.name}, {center.streetAddress}: {center.totalItemCount} items, ${center.totalInventoryValue.toFixed(2)}
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>Previous</button>{' '}
+          <span>Page {page} of {data.totalPages}</span>{' '}
+          <button type="button" onClick={() => setPage((p) => p + 1)} disabled={page >= data.totalPages}>Next</button>
+        </>
+      )}
+    </section>
+  )
+}
