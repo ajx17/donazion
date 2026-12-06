@@ -21,7 +21,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Access-Control-Allow-Methods': 'GET,OPTIONS',
       'Vary': 'Origin'
     },

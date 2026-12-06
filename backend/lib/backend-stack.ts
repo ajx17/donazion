@@ -103,7 +103,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
     // Bump when routes change
-    const apiRevision = 12;
+    const apiRevision = 13;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
