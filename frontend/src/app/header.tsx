@@ -23,7 +23,6 @@ export default function Header() {
           <p style={{ color: 'white', backgroundColor: 'rgba(128, 128, 128, 0.35)', borderRadius: '9999px', padding: '4px 12px' }}>Organization</p>
           <Link href="/org/dashboard">Dashboard</Link>      
           <Link href="/org/categories">Categories</Link>  
-          <Link href="/org/centers">Donation Centers</Link>
           <Link href="/org/password">Change Password</Link>
           <button
             onClick={() => { auth.removeUser().then(() => signOutRedirect()) }}
