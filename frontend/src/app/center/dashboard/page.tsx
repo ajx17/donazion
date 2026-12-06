@@ -24,9 +24,17 @@ export default function DonationCenterDashboard() {
     const [dashboardLoading, setDashboardLoading] = useState(false);
 
     const token = auth.user?.id_token;
+    const username = auth.user?.profile["cognito:username"] as string | undefined;
 
     useEffect(() => {
-        if (!auth.isAuthenticated || !token) return;
+        if (!auth.isAuthenticated) return;
+
+        if (username === 'donazion') {
+            window.location.href = '/org/dashboard';
+            return;
+        }
+
+        if (!token) return;
 
         let cancelled = false;
         setDashboardLoading(true);
@@ -47,7 +55,7 @@ export default function DonationCenterDashboard() {
             });
 
         return () => { cancelled = true; };
-    }, [auth.isAuthenticated, token]);
+    }, [auth.isAuthenticated, username, token]);
 
     if (auth.isLoading) {
         return (
@@ -76,15 +84,53 @@ export default function DonationCenterDashboard() {
         username: string
     }
 
-    const removeDonationCenter = () => {
-        const msg:removeDonationCenter = {
-            username: auth.user?.profile["cognito:username"] as string
+    const removeDonationCenter = async () => {
+        const username = auth.user?.profile["cognito:username"] as string
+        if (username === 'donazion') {
+            setDashboardError('The donazion organization account cannot be deleted.')
+            return
         }
 
-        instance.post('/removeDonationCenter', msg).then((response) => {
-            auth.removeUser()
+        const msg:removeDonationCenter = {
+            username
+        }
+
+        try {
+            await instance.post('/removeDonationCenter', msg)
+
+            if (auth.user?.access_token) {
+                const response = await fetch('https://cognito-idp.us-east-2.amazonaws.com/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-amz-json-1.1',
+                        'X-Amz-Target': 'AWSCognitoIdentityProviderService.DeleteUser',
+                    },
+                    body: JSON.stringify({
+                        AccessToken: auth.user.access_token,
+                    }),
+                })
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}))
+                    throw new Error(data.message || 'Failed to delete Cognito account.')
+                }
+            }
+
+            await auth.removeUser()
             signOutRedirect()
-        })
+        } catch (err) {
+            setDashboardError(err instanceof Error ? err.message : 'Could not remove donation center.')
+        }
+    }
+
+    if (auth.isAuthenticated && username === 'donazion') {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">Redirecting to Organization Dashboard...</section>
+                </main>
+            </div>
+        );
     }
 
     if (auth.isAuthenticated) {
@@ -121,15 +167,17 @@ export default function DonationCenterDashboard() {
                         </>
                     )}
 
-                    <section className="card" style={{ maxWidth: '500px' }}>
-                        <h2 className="card-title">Leave Donazion</h2>
-                        <p className="card-text">Removing this center also logs you out.</p>
-                        <div>
-                            <button className="btn-danger-outline" onClick={() => { removeDonationCenter() }}>
-                                Remove Donation Center
-                            </button>
-                        </div>
-                    </section>
+                    {(auth.user?.profile["cognito:username"] as string) !== 'donazion' && (
+                        <section className="card" style={{ maxWidth: '500px' }}>
+                            <h2 className="card-title">Leave Donazion</h2>
+                            <p className="card-text">Removing this center also logs you out.</p>
+                            <div>
+                                <button className="btn-danger-outline" onClick={() => { removeDonationCenter() }}>
+                                    Remove Donation Center
+                                </button>
+                            </div>
+                        </section>
+                    )}
                 </main>
             </div>
         );
