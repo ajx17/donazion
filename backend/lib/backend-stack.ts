@@ -58,6 +58,7 @@ export class BackendStack extends cdk.Stack {
     });
 
     const routes: apigateway.Resource[] = [];
+    const protectedMethods: apigateway.Method[] = [];
 
     // Lambda + route for one use case
     const addUseCase = (functionName: string, folder: string, method: 'GET' | 'POST', routePath: string, handlerFile = 'index') => {
@@ -79,13 +80,18 @@ export class BackendStack extends cdk.Stack {
         defaultCorsPreflightOptions: {
           allowOrigins: ALLOWED_ORIGINS,
           allowMethods: [method, 'OPTIONS'],
-          allowHeaders: routePath === 'addWishlistItem'
-            ? ['Content-Type', 'Authorization']
-            : ['Content-Type'],
+          allowHeaders: ['Content-Type', 'Authorization'],
         },
       });
-      resource.addMethod(method, new apigateway.LambdaIntegration(fn));
+      const isWishlistRoute = routePath === 'addWishlistItem';
+      const apiMethod = resource.addMethod(method, new apigateway.LambdaIntegration(fn),
+        isWishlistRoute ? {
+          authorizationType: apigateway.AuthorizationType.COGNITO,
+          authorizer: { authorizerId: '81ithu' },
+        } : undefined,
+      );
       routes.push(resource);
+      if (isWishlistRoute) protectedMethods.push(apiMethod);
     };
 
     addUseCase('AddCategory', 'add-category', 'POST', 'addCategory');
@@ -103,9 +109,10 @@ export class BackendStack extends cdk.Stack {
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
     addUseCase('AddWishlistItem', 'lib/add-wishlist-item', 'POST', 'addWishlistItem');
     addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
+    addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
     // Bump when routes change
-    const apiRevision = 12;
+    const apiRevision = 15;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
@@ -113,6 +120,7 @@ export class BackendStack extends cdk.Stack {
       description: `CDK revision ${apiRevision}: ${routes.map((r) => r.path).join(', ')}`,
     });
     routes.forEach((route) => deployment.node.addDependency(route));
+    protectedMethods.forEach((method) => deployment.node.addDependency(method));
 
     new cdk.CfnOutput(this, 'ApiBaseUrl', {
       value: `https://${EXISTING.restApiId}.execute-api.${this.region}.amazonaws.com/${EXISTING.stageName}/`,
