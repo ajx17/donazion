@@ -6,6 +6,7 @@ import { useAuth } from "react-oidc-context";
 import Link from 'next/link'
 import { signOutRedirect } from '../../auth'
 import { instance } from './../../aws'
+import Inventory from './inventory'
 
 interface DashboardData {
     donationCenterId: string
@@ -88,6 +89,7 @@ export default function DonationCenterDashboard() {
                 <>
                     <p>Total Items in Inventory: {dashboard.totalItemCount}</p>
                     <p>Total Inventory Value: ${dashboard.totalInventoryValue.toFixed(2)}</p>
+                    <Inventory donationCenterId={dashboard.donationCenterId} />
                 </>
             )}
 

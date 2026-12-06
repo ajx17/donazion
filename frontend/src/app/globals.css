@@ -1,6 +1,17 @@
+/* ==========================================================================
+   Theme Variables
+   ========================================================================== */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --surface: #ffffff;
+  --page-bg: #f1f5f9;
+  --border-color: #e2e8f0;
+  --navy: #1b365d;
+  --header-bg: #1f3a5f;
+  --primary: #2f6cbd;
+  --primary-hover: #25589c;
+  --text-muted: #475569;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -8,6 +19,19 @@
     --background: #0a0a0a;
     --foreground: #ededed;
   }
+
+  html {
+    color-scheme: dark;
+  }
+}
+
+/* ==========================================================================
+   Base & Reset
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 html {
@@ -31,33 +55,215 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
 a {
   color: inherit;
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
-
+/* ==========================================================================
+   Header
+   ========================================================================== */
 .header {
   display: flex;
   gap: 24px;
   align-items: center;
   padding: 16px 24px;
-  background: #1f3a5f;
-  color: white;
+  background: var(--header-bg);
+  color: #cbd5e1;
+}
+
+.header a {
+  transition: color 0.15s ease;
+}
+
+.header a:hover {
+  color: #ffffff;
 }
 
 .brand {
+  color: #ffffff;
   font-size: 24px;
   font-weight: bold;
+}
+
+/* ==========================================================================
+   Page Layout
+   ========================================================================== */
+.page-shell {
+  background-color: var(--page-bg);
+  min-height: calc(100vh - 60px);
+  padding: 32px 24px;
+}
+
+.page-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ==========================================================================
+   Cards & Typography
+   ========================================================================== */
+.hero-card,
+.card {
+  background-color: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.hero-card {
+  padding: 36px 40px;
+}
+
+.hero-title {
+  color: var(--navy);
+  font-size: 1.85rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.hero-subtitle {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-title {
+  color: var(--navy);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.card-text {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn-primary,
+.btn-outline {
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-outline {
+  background-color: var(--surface);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  padding: 8px 18px;
+}
+
+.btn-outline:hover {
+  background-color: var(--page-bg);
+}
+
+/* ==========================================================================
+   Forms & Alerts
+   ========================================================================== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  color: var(--foreground);
+  background-color: var(--surface);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(47, 108, 189, 0.15);
+}
+
+.form-input:disabled,
+.form-input[readonly] {
+  background-color: #f1f5f9;
+  color: var(--text-muted);
+  border-color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.form-input[readonly]:focus {
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+
+.alert-success {
+  background-color: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
+}
+
+.alert-error {
+  background-color: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  margin-bottom: 18px;
 }
