@@ -79,9 +79,7 @@ export class BackendStack extends cdk.Stack {
         defaultCorsPreflightOptions: {
           allowOrigins: ALLOWED_ORIGINS,
           allowMethods: [method, 'OPTIONS'],
-          allowHeaders: routePath === 'addWishlistItem'
-            ? ['Content-Type', 'Authorization']
-            : ['Content-Type'],
+          allowHeaders: ['Content-Type', 'Authorization'],
         },
       });
       resource.addMethod(method, new apigateway.LambdaIntegration(fn));
@@ -103,9 +101,10 @@ export class BackendStack extends cdk.Stack {
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
     addUseCase('AddWishlistItem', 'lib/add-wishlist-item', 'POST', 'addWishlistItem');
     addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
+    addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
     // Bump when routes change
-    const apiRevision = 12;
+    const apiRevision = 14;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
