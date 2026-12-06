@@ -49,22 +49,35 @@ export default function OrganizationDashboardPage() {
         }, [])
 
     return (
-        <main>
-            <h1>Organization Dashboard</h1>
+        <div className="page-shell">
+            <main className="page-container">
+                <h1 className="page-title">Dashboard</h1>
 
-            {loading ? (
-                <p>Loading dashboard...</p>
-            ) : error ? (
-                <p role="alert">{error}</p>
-            ) : (
-                <div>
-                    <p>Donation centers: {totals.donationCenters}</p>
-                    <p>Categories: {totals.categories}</p>
-                    <p>Category items: {totals.categoryItems}</p>
-                </div>
-            )}
+                {loading ? (
+                    <section className="card">Loading dashboard...</section>
+                ) : error ? (
+                    <section className="card">
+                        <p className="alert-error" role="alert">{error}</p>
+                    </section>
+                ) : (
+                    <section className="card-grid">
+                        <div className="card">
+                            <p className="stat-value">{totals.donationCenters}</p>
+                            <p className="stat-label">Donation centers</p>
+                        </div>
+                        <div className="card">
+                            <p className="stat-value">{totals.categories}</p>
+                            <p className="stat-label">Categories</p>
+                        </div>
+                        <div className="card">
+                            <p className="stat-value">{totals.categoryItems}</p>
+                            <p className="stat-label">Category items</p>
+                        </div>
+                    </section>
+                )}
 
-            <DonationCenters />
-        </main>
+                <DonationCenters />
+            </main>
+        </div>
     )
 }

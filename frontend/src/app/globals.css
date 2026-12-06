@@ -267,3 +267,74 @@ a {
   font-size: 0.95rem;
   margin-bottom: 18px;
 }
+
+/* ==========================================================================
+   Dashboard Stats, Tables & Pagination
+   ========================================================================== */
+.page-title {
+  color: var(--navy);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.section-title {
+  color: var(--navy);
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.stat-value {
+  color: var(--primary);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-color);
+  margin-bottom: 18px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+}
+
+.data-table th {
+  background-color: #e8eef6;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.data-table td {
+  color: #334155;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination-info {
+  color: #334155;
+  font-size: 0.95rem;
+}
+
+.btn-outline:disabled,
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
