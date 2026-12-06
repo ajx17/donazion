@@ -14,28 +14,60 @@ export default function ChangePasswordPage() {
   const [success, setSuccess] = useState<string | null>(null)
 
   if (auth.isLoading) {
-    return <div>Loading - try refreshing...</div>
+    return (
+      <div className="page-shell">
+        <main className="page-container">
+          <section className="card">Loading - try refreshing...</section>
+        </main>
+      </div>
+    )
   }
 
   if (auth.error) {
-    return <div>Encountering error... {auth.error.message}</div>
+    return (
+      <div className="page-shell">
+        <main className="page-container">
+          <section className="card">
+            <p className="alert-error">Encountering error... {auth.error.message}</p>
+          </section>
+        </main>
+      </div>
+    )
   }
 
   if (!auth.isAuthenticated || !auth.user?.access_token) {
     return (
-      <div>
-        <h2>Change Password</h2>
-        <p>You must be logged in to change your password.</p>
-        <button onClick={() => auth.signinRedirect()}>Log In</button>
+      <div className="page-shell">
+        <main className="page-container">
+          <section className="card">
+            <h1 className="card-title" style={{ fontSize: '1.35rem' }}>
+              Change Organization Password
+            </h1>
+            <p className="card-text">You must be logged in to change your password.</p>
+            <div>
+              <button className="btn-primary" onClick={() => auth.signinRedirect()}>
+                Log In
+              </button>
+            </div>
+          </section>
+        </main>
       </div>
     )
   }
 
   if ((auth.user.profile['cognito:username'] as string) !== 'donazion') {
     return (
-      <div>
-        <h2>Change Password</h2>
-        <p role="alert">Unauthorized: only the donazion account can change password.</p>
+      <div className="page-shell">
+        <main className="page-container">
+          <section className="card">
+            <h1 className="card-title" style={{ fontSize: '1.35rem', marginBottom: '16px' }}>
+              Change Organization Password
+            </h1>
+            <p className="alert-error" role="alert">
+              Unauthorized: only the organization account can change password.
+            </p>
+          </section>
+        </main>
       </div>
     )
   }
@@ -82,45 +114,58 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <div>
-      <h2>Change Organization Password</h2>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="current-password">Current Password</label>
-          <input
-            id="current-password"
-            type="password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="new-password">New Password</label>
-          <input
-            id="new-password"
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor="confirm-password">Confirm New Password</label>
-          <input
-            id="confirm-password"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-          />
-        </div>
-        {error && <p role="alert">{error}</p>}
-        {success && <p>{success}</p>}
-        <button type="submit" disabled={loading}>
-          {loading ? 'Changing...' : 'Change Password'}
-        </button>
-      </form>
+    <div className="page-shell">
+      <main className="page-container" style={{ maxWidth: '520px' }}>
+        <section className="card">
+          <h1 className="card-title" style={{ fontSize: '1.35rem', marginBottom: '16px' }}>
+            Change Organization Password
+          </h1>
+
+          {error && <div className="alert-error" role="alert">{error}</div>}
+          {success && <div className="alert-success">✓ {success}</div>}
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="form-field">
+              <label className="form-label" htmlFor="current-password">Current Password</label>
+              <input
+                className="form-input"
+                id="current-password"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label className="form-label" htmlFor="new-password">New Password</label>
+              <input
+                className="form-input"
+                id="new-password"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label className="form-label" htmlFor="confirm-password">Confirm New Password</label>
+              <input
+                className="form-input"
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <button className="btn-primary" type="submit" disabled={loading}>
+                {loading ? 'Changing...' : 'Change Password'}
+              </button>
+            </div>
+          </form>
+        </section>
+      </main>
     </div>
   )
 }
