@@ -99,6 +99,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('RemoveCategory', 'remove-category', 'POST', 'removeCategory');
     addUseCase('RemoveCategoryItem', 'remove-category-item', 'POST', 'removeCategoryItem');
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
+    addUseCase('AddWishlistItem', 'lib/add-wishlist-item', 'POST', 'addWishlistItem');
     addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
     addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
