@@ -38,6 +38,11 @@ export const readPositiveInt = (value, defaultValue) => {
 
 // ListLocationsController, lists every center with the count and value of its donated items, one page at a time
 export const listLocations = async (event, db) => {
+  const username = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (username !== 'donazion') {
+    return respond(401, { error: 'Unauthorized' }, event)
+  }
+
   const query = event?.queryStringParameters || {}
   const page = readPositiveInt(query.page, 1)
   const pageSize = readPositiveInt(query.pageSize, 10)

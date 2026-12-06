@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useAuth } from 'react-oidc-context'
 import { instance } from '../../aws'
 
 type Location = {
@@ -12,10 +13,13 @@ type Location = {
 }
 type LocationsPage = { donationCenters: Location[]; page: number; totalPages: number }
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 5
 
 // Organization Boundary: donationCenterList
 export default function DonationCenters() {
+  const auth = useAuth()
+  const token = auth.user?.id_token
+  const username = auth.user?.profile['cognito:username'] as string | undefined
   const [page, setPage] = useState(1)
   // page ties a result to the request it answers, so an old response never shows on a new page
   const [result, setResult] = useState<{ page: number; data?: LocationsPage; error?: string } | null>(null)
@@ -25,8 +29,13 @@ export default function DonationCenters() {
   const error = loading ? undefined : result?.error
 
   useEffect(() => {
+    if (!auth.isAuthenticated || !token || username !== 'donazion') return
+
     let cancelled = false
-    instance.get<LocationsPage>('/listLocations', { params: { page, pageSize: PAGE_SIZE } })
+    instance.get<LocationsPage>('/listLocations', {
+      params: { page, pageSize: PAGE_SIZE },
+      headers: { Authorization: token },
+    })
       .then((response) => {
         if (!cancelled) setResult({ page, data: response.data })
       })
@@ -36,7 +45,16 @@ export default function DonationCenters() {
         setResult({ page, error: err?.response?.data?.error ?? 'Could not load donation centers.' })
       })
     return () => { cancelled = true }
-  }, [page])
+  }, [page, auth.isAuthenticated, token, username])
+
+  if (auth.isAuthenticated && username !== 'donazion') {
+    return (
+      <section>
+        <h2>Donation Centers</h2>
+        <p role="alert">Unauthorized: only the donazion account can access this page.</p>
+      </section>
+    )
+  }
 
   return (
     <section>

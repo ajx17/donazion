@@ -79,7 +79,7 @@ export class BackendStack extends cdk.Stack {
         defaultCorsPreflightOptions: {
           allowOrigins: ALLOWED_ORIGINS,
           allowMethods: [method, 'OPTIONS'],
-          allowHeaders: ['Content-Type'],
+          allowHeaders: ['Content-Type', 'Authorization'],
         },
       });
       resource.addMethod(method, new apigateway.LambdaIntegration(fn));
@@ -103,7 +103,7 @@ export class BackendStack extends cdk.Stack {
     addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
     // Bump when routes change
-    const apiRevision = 13;
+    const apiRevision = 14;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
