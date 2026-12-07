@@ -42,8 +42,26 @@ export default function RegisterPage() {
   if (auth.isAuthenticated) {
     const username = auth.user?.profile["cognito:username"] as string;
 
+    if (username === "donazion") {
+      return (
+        <div className="page-shell">
+          <main className="page-container">
+            <section className="card">
+              <h1 className="card-title" style={{ fontSize: '1.35rem', marginBottom: '16px' }}>
+                Register Donation Center
+              </h1>
+              <p className="alert-error" role="alert">
+                The organization account cannot register a donation center.
+              </p>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
     const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
+      if (username === "donazion") return;
       setError(null);
       setLoading(true);
 

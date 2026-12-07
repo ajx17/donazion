@@ -23,9 +23,17 @@ export default function DonationCenterDashboard() {
     const [dashboardLoading, setDashboardLoading] = useState(false);
 
     const token = auth.user?.id_token;
+    const username = auth.user?.profile["cognito:username"] as string | undefined;
 
     useEffect(() => {
-        if (!auth.isAuthenticated || !token) return;
+        if (!auth.isAuthenticated) return;
+
+        if (username === 'donazion') {
+            window.location.href = '/org/dashboard';
+            return;
+        }
+
+        if (!token) return;
 
         let cancelled = false;
         setDashboardLoading(true);
@@ -46,14 +54,28 @@ export default function DonationCenterDashboard() {
             });
 
         return () => { cancelled = true; };
-    }, [auth.isAuthenticated, token]);
+    }, [auth.isAuthenticated, username, token]);
 
     if (auth.isLoading) {
-        return <div>Dashboard Loading - try refreshing...</div>;
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">Dashboard Loading - try refreshing...</section>
+                </main>
+            </div>
+        );
     }
 
     if (auth.error) {
-        return <div>Encountering error with Registration page... {auth.error.message}</div>;
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">
+                        <p className="alert-error">Encountering error with Dashboard... {auth.error.message}</p>
+                    </section>
+                </main>
+            </div>
+        );
     }
 
 
@@ -61,58 +83,120 @@ export default function DonationCenterDashboard() {
         username: string
     }
 
-    const removeDonationCenter = () => {
-        const msg:removeDonationCenter = {
-            username: auth.user?.profile["cognito:username"] as string
+    const removeDonationCenter = async () => {
+        const username = auth.user?.profile["cognito:username"] as string
+        if (username === 'donazion') {
+            setDashboardError('The donazion organization account cannot be deleted.')
+            return
         }
 
-        instance.post('/removeDonationCenter', msg).then((response) => {
-            auth.removeUser()
+        const msg:removeDonationCenter = {
+            username
+        }
+
+        try {
+            await instance.post('/removeDonationCenter', msg, {
+                headers: token ? { Authorization: token } : undefined,
+            })
+
+            if (auth.user?.access_token) {
+                const response = await fetch('https://cognito-idp.us-east-2.amazonaws.com/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-amz-json-1.1',
+                        'X-Amz-Target': 'AWSCognitoIdentityProviderService.DeleteUser',
+                    },
+                    body: JSON.stringify({
+                        AccessToken: auth.user.access_token,
+                    }),
+                })
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}))
+                    throw new Error(data.message || 'Failed to delete Cognito account.')
+                }
+            }
+
+            await auth.removeUser()
             signOutRedirect()
-        })
+        } catch (err) {
+            setDashboardError(err instanceof Error ? err.message : 'Could not remove donation center.')
+        }
+    }
+
+    if (auth.isAuthenticated && username === 'donazion') {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">Redirecting to Organization Dashboard...</section>
+                </main>
+            </div>
+        );
     }
 
     if (auth.isAuthenticated) {
         return (
-        <div>
-            <h2>Donation Center Dashboard</h2>
-            {dashboard && <h3>{dashboard.name}</h3>}
-            <pre> Username: {auth.user?.profile["cognito:username"] as string}</pre>
-            <pre> Email: {auth.user?.profile.email} </pre>
+            <div className="page-shell">
+                <main className="page-container">
+                    <h1 className="page-title">
+                        Dashboard{dashboard ? `: ${dashboard.name}` : ''}
+                    </h1>
 
-            {dashboardLoading && <p>Loading inventory...</p>}
-            {dashboardError && <p style={{ color: 'red' }}>{dashboardError}</p>}
+                    {dashboardLoading && (
+                        <section className="card">Loading dashboard...</section>
+                    )}
+                    {dashboardError && (
+                        <section className="card">
+                            <p className="alert-error" role="alert">{dashboardError}</p>
+                        </section>
+                    )}
 
-            {dashboard && (
-                <>
-                    <p>Total Items in Inventory: {dashboard.totalItemCount}</p>
-                    <p>Total Inventory Value: ${dashboard.totalInventoryValue.toFixed(2)}</p>
-                    <Inventory donationCenterId={dashboard.donationCenterId} />
-                </>
-            )}
+                    {dashboard && (
+                        <>
+                            <section className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 320px))' }}>
+                                <div className="card">
+                                    <p className="stat-value">{dashboard.totalItemCount}</p>
+                                    <p className="stat-label">Total items in inventory</p>
+                                </div>
+                                <div className="card">
+                                    <p className="stat-value">${dashboard.totalInventoryValue.toLocaleString()}</p>
+                                    <p className="stat-label">Total inventory value</p>
+                                </div>
+                            </section>
 
-            {/* testing */}
-            {/* <pre> ID Token: {auth.user?.id_token} </pre>
-            <pre> Access Token: {auth.user?.access_token} </pre> 
-            <pre> Refresh Token: {auth.user?.refresh_token} </pre> */}
-            
+                            <Inventory donationCenterId={dashboard.donationCenterId} />
+                        </>
+                    )}
 
-            <button onClick={() => { auth.removeUser().then(() => signOutRedirect()) }}>Sign out</button><br></br>
-            <p>Leave Donazion</p>
-            <p>Removing this center also logs you out</p>
-            <button onClick={() => { removeDonationCenter() }}>Remove Donation Center</button>
-        </div>
+                    {(auth.user?.profile["cognito:username"] as string) !== 'donazion' && (
+                        <section className="card" style={{ maxWidth: '500px' }}>
+                            <h2 className="card-title">Leave Donazion</h2>
+                            <p className="card-text">Removing this center also logs you out.</p>
+                            <div>
+                                <button className="btn-danger-outline" onClick={() => { removeDonationCenter() }}>
+                                    Remove Donation Center
+                                </button>
+                            </div>
+                        </section>
+                    )}
+                </main>
+            </div>
         );
     }
 
- 
-
     return (
-    <main>
-        <h1>You are currently not registered!</h1>
-        <div>
-          <a href="/register">Click to Register</a>
+        <div className="page-shell">
+            <main className="page-container">
+                <section className="card">
+                    <h1 className="card-title" style={{ fontSize: '1.35rem' }}>
+                        You are currently not registered!
+                    </h1>
+                    <p className="card-text">Please register your donation center to access the dashboard.</p>
+                    <div>
+                        <a className="btn-primary" href="/register">Click to Register</a>
+                    </div>
+                </section>
+            </main>
         </div>
-    </main>
     )
 }

@@ -267,3 +267,115 @@ a {
   font-size: 0.95rem;
   margin-bottom: 18px;
 }
+
+/* ==========================================================================
+   Dashboard Stats, Tables & Pagination
+   ========================================================================== */
+.page-title {
+  color: var(--navy);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.section-title {
+  color: var(--navy);
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.stat-value {
+  color: var(--primary);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-color);
+  margin-bottom: 18px;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+}
+
+.data-table th {
+  background-color: #e8eef6;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.data-table td {
+  color: #334155;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pagination-info {
+  color: #334155;
+  font-size: 0.95rem;
+}
+
+.btn-outline:disabled,
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-danger-outline {
+  background-color: var(--surface);
+  color: #b91c1c;
+  border: 1.5px solid #dc2626;
+  border-radius: 6px;
+  padding: 9px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-danger-outline:hover {
+  background-color: #fef2f2;
+}
+
+/* ==========================================================================
+   Box Builder & Receipt
+   ========================================================================== */
+.box-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .box-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.data-table tbody tr.row-selected {
+  background-color: #dbeafe;
+}
+
+.data-table tbody tr.row-selected td {
+  color: var(--navy);
+  font-weight: 600;
+}

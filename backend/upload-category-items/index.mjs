@@ -25,7 +25,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
       'Access-Control-Allow-Methods': 'POST,OPTIONS',
       'Vary': 'Origin'
     },
@@ -111,6 +111,11 @@ export const readItems = (csv) => {
 
 // UploadCategoryItemsController, validates the category and file, then adds every item or none
 export const uploadCategoryItems = async (event, db) => {
+  const username = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (username !== 'donazion') {
+    return respond(401, { error: 'Unauthorized' }, event)
+  }
+
   const body = parseBody(event)
   const category = typeof body.category === 'string' ? body.category.trim() : ''
   const fileName = typeof body.fileName === 'string' ? body.fileName.trim() : ''

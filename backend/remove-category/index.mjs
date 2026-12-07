@@ -22,7 +22,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
       'Access-Control-Allow-Methods': 'POST,OPTIONS',
       'Vary': 'Origin'
     },
@@ -47,6 +47,11 @@ export const readCategoryName = (event) => {
 // RemoveCategoryController.remove: deletes the category and its items, then returns every category left
 // it refuses if any of its items were donated or are on a wishlist, since those rows still point to the items
 export const removeCategory = async (event, db) => {
+  const username = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (username !== 'donazion') {
+    return respond(401, { error: 'Unauthorized' }, event)
+  }
+
   const name = readCategoryName(event)
   if (name === null) {
     return respond(400, { error: 'Category name is missing or empty.' }, event)

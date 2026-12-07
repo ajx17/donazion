@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { DonationCenter } from '../centers/donationCenter'
 import { boxItem, Model } from './boxItem'
 import { instance } from './../aws'
-import CompleteDonation from './complete-donation'
+import CompleteDonation, { type Receipt } from './complete-donation'
 
 type Item = {
     id: number
@@ -25,6 +25,8 @@ export default function BoxPage() {
     const [value, setValue] = useState('')
 
     const [box, setBox] = useState<Model>(() => new Model())
+    const [selectedBoxIndex, setSelectedBoxIndex] = useState<number | null>(null)
+    const [receipt, setReceipt] = useState<Receipt | null>(null)
 
     const selectedItem = items.find((item) => String(item.id) === selectedItemId)
 
@@ -109,82 +111,212 @@ export default function BoxPage() {
         setValue('')
     }
 
-    if (!loaded) return <p>Loading...</p>
-    if (!center) return <p>No donation center selected.</p>
+    const removeSelected = () => {
+        if (selectedBoxIndex === null) return
+        updateBox(box.boxItems.filter((_, i) => i !== selectedBoxIndex))
+        setSelectedBoxIndex(null)
+    }
+
+    if (!loaded) {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">Loading...</section>
+                </main>
+            </div>
+        )
+    }
+
+    if (!center) {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">No donation center selected.</section>
+                </main>
+            </div>
+        )
+    }
+
+    if (receipt) {
+        const formattedDate = new Date(receipt.completedOn).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        })
+
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section id="receipt" className="card">
+                        <h1 className="section-title" style={{ marginBottom: '12px' }}>
+                            Donazion – Donation Receipt
+                        </h1>
+                        <p className="card-text" style={{ marginBottom: '4px' }}>Date: {formattedDate}</p>
+                        <p className="card-text" style={{ marginBottom: '16px' }}>
+                            Donated to: {receipt.name}, {receipt.streetAddress}
+                        </p>
+                        <table className="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Fair market value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {receipt.items.map((item) => (
+                                    <tr key={item.boxItemID}>
+                                        <td>{item.name}</td>
+                                        <td>${item.value}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        <p style={{ color: 'var(--navy)', fontWeight: 700, fontSize: '1.1rem', marginBottom: '16px' }}>
+                            Total: ${receipt.total}
+                        </p>
+                        <div style={{ display: 'flex', gap: '12px' }}>
+                            <button type="button" className="btn-outline" onClick={() => window.print()}>
+                                Print receipt
+                            </button>
+                            <button type="button" className="btn-primary" onClick={() => setReceipt(null)}>
+                                Start a new box
+                            </button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        )
+    }
 
     return (
-        <main>
-            <h1>Prepare Box for {center.name}</h1>
-            <p>Address: {center.streetAddress}</p>
+        <div className="page-shell">
+            <main className="page-container">
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: '14px', flexWrap: 'wrap' }}>
+                    <h1 className="page-title">Box for: {center.name}</h1>
+                    <span style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>
+                        {center.streetAddress}
+                    </span>
+                </div>
 
-            <div id="box-items">
-                <h2>Items in the box</h2>
-                {box.boxItems.length === 0 ? (
-                    <p>No items yet.</p>
-                ) : (
-                    <>
-                        <ul>
-                            {box.boxItems.map((entry, index) => (
-                                <li key={index}>
-                                    {entry.item} ({entry.category}): ${entry.price}
-                                </li>
-                            ))}
-                        </ul>
-                        <p>Total value: ${boxTotal}</p>
-                    </>
-                )}
-            </div>
+                <div className="box-layout">
+                    <section id="box-items" className="card">
+                        <h2 className="card-title" style={{ marginBottom: '14px' }}>Items in the box</h2>
+                        {box.boxItems.length === 0 ? (
+                            <p className="card-text">No items yet.</p>
+                        ) : (
+                            <table className="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Category</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {box.boxItems.map((entry, index) => (
+                                        <tr
+                                            key={index}
+                                            className={selectedBoxIndex === index ? 'row-selected' : undefined}
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => setSelectedBoxIndex(selectedBoxIndex === index ? null : index)}
+                                        >
+                                            <td>{entry.item}</td>
+                                            <td>{entry.category}</td>
+                                            <td>${entry.price}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
 
-            <CompleteDonation
-                donationCenterId={center.donationCenterId}
-                boxItems={box.boxItems}
-                onCompleted={() => updateBox([])}
-            />
+                        <p style={{ color: 'var(--navy)', fontWeight: 700, fontSize: '1.05rem', marginBottom: '16px' }}>
+                            Total: ${boxTotal}
+                        </p>
 
-            <div id="add-item">
-                <h2>Add an Item</h2>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                            <button
+                                type="button"
+                                className="btn-outline"
+                                onClick={removeSelected}
+                                disabled={selectedBoxIndex === null}
+                            >
+                                Remove Item
+                            </button>
+                            <CompleteDonation
+                                donationCenterId={center.donationCenterId}
+                                boxItems={box.boxItems}
+                                onReceipt={setReceipt}
+                                onCompleted={() => {
+                                    updateBox([])
+                                    setSelectedBoxIndex(null)
+                                }}
+                            />
+                        </div>
+                    </section>
 
-                <label>Category</label>
-                <select
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
-                >
-                    <option value="">Choose a category</option>
-                    {categories.map((name) => (
-                        <option key={name} value={name}>{name}</option>
-                    ))}
-                </select>
+                    <section id="add-item" className="card" style={{ gap: '14px' }}>
+                        <h2 className="card-title" style={{ marginBottom: '0' }}>Add an item</h2>
 
-                <label>Item</label>
-                <select
-                    value={selectedItemId}
-                    onChange={(e) => setSelectedItemId(e.target.value)}
-                    disabled={!selectedCategory}
-                >
-                    <option value="">Choose an item</option>
-                    {items.map((item) => (
-                        <option key={item.id} value={item.id}>{item.name}</option>
-                    ))}
-                </select>
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="box-category">Category</label>
+                            <select
+                                id="box-category"
+                                className="form-input"
+                                value={selectedCategory}
+                                onChange={(e) => setSelectedCategory(e.target.value)}
+                            >
+                                <option value="">Choose a category</option>
+                                {categories.map((name) => (
+                                    <option key={name} value={name}>{name}</option>
+                                ))}
+                            </select>
+                        </div>
 
-                {selectedItem && (
-                    <p>Price Range: ${selectedItem.lowPrice} to ${selectedItem.highPrice}</p>
-                )}
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="box-item">Item</label>
+                            <select
+                                id="box-item"
+                                className="form-input"
+                                value={selectedItemId}
+                                onChange={(e) => setSelectedItemId(e.target.value)}
+                                disabled={!selectedCategory}
+                            >
+                                <option value="">Choose an item</option>
+                                {items.map((item) => (
+                                    <option key={item.id} value={item.id}>{item.name}</option>
+                                ))}
+                            </select>
+                        </div>
 
-                <label>Value ($)</label>
-                <input
-                    type="number"
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    min={selectedItem?.lowPrice}
-                    max={selectedItem?.highPrice}
-                    disabled={!selectedItem}
-                />
+                        {selectedItem && (
+                            <p style={{ color: 'var(--primary)', fontSize: '0.9rem' }}>
+                                Price range: ${selectedItem.lowPrice} – ${selectedItem.highPrice}
+                            </p>
+                        )}
 
-                <button type="button" onClick={addToBox} disabled={!canAdd}>
-                    Add to box
-                </button>
-            </div>
-        </main>
+                        <div className="form-field">
+                            <label className="form-label" htmlFor="box-value">Value ($)</label>
+                            <input
+                                id="box-value"
+                                className="form-input"
+                                style={{ maxWidth: '140px' }}
+                                type="number"
+                                value={value}
+                                onChange={(e) => setValue(e.target.value)}
+                                min={selectedItem?.lowPrice}
+                                max={selectedItem?.highPrice}
+                                disabled={!selectedItem}
+                            />
+                        </div>
+
+                        <div>
+                            <button type="button" className="btn-primary" onClick={addToBox} disabled={!canAdd}>
+                                Add Item
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
     )
 }

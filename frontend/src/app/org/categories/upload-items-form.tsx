@@ -1,12 +1,16 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { useAuth } from 'react-oidc-context'
 import { UPLOAD_CATEGORY_ITEMS_URL } from './api'
 
 const MAX_FILE_BYTES = 1_000_000 // (1 MB) Lambda requests max out at around 6 MB, and the backend allows at most 1000 rows.
 
 // Organization Boundary: uploadFileInput, uploadButton, itemList
 export default function UploadItemsForm({ categories }: { categories: string[] }) {
+  const auth = useAuth()
+  const token = auth.user?.id_token
+  const username = auth.user?.profile['cognito:username'] as string | undefined
   const [category, setCategory] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [fileInputKey, setFileInputKey] = useState(0) // changing it clears the file picker
@@ -18,6 +22,11 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
     e.preventDefault()
     setError(null)
     setUploaded(null)
+
+    if (!auth.isAuthenticated || username !== 'donazion' || !token) {
+      setError('Unauthorized: only the donazion account can upload category items.')
+      return
+    }
 
     if (category === '') {
       setError('Choose a category.')
@@ -40,7 +49,10 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
     try {
       const response = await fetch(UPLOAD_CATEGORY_ITEMS_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: token,
+        },
         body: JSON.stringify({ category, fileName: file.name, csv: await file.text() }),
       })
       const data = await response.json()

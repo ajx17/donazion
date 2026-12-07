@@ -47,38 +47,87 @@ export default function DonationCenters() {
     return () => { cancelled = true }
   }, [page, auth.isAuthenticated, token, username])
 
-  if (auth.isAuthenticated && username !== 'donazion') {
+  if (auth.isLoading) {
     return (
       <section>
-        <h2>Donation Centers</h2>
-        <p role="alert">Unauthorized: only the donazion account can access this page.</p>
+        <h2 className="section-title">Donation Centers</h2>
+        <div className="card">Loading...</div>
+      </section>
+    )
+  }
+
+  if (!auth.isAuthenticated) {
+    return (
+      <section>
+        <h2 className="section-title">Donation Centers</h2>
+        <div className="card">You must be logged in as donazion to view donation centers.</div>
+      </section>
+    )
+  }
+
+  if (username !== 'donazion') {
+    return (
+      <section>
+        <h2 className="section-title">Donation Centers</h2>
+        <div className="card">
+          <p className="alert-error" role="alert">Unauthorized: only the donazion account can access this page.</p>
+        </div>
       </section>
     )
   }
 
   return (
     <section>
-      <h2>Donation Centers</h2>
-      {loading ? (
-        <p>Loading donation centers...</p>
-      ) : error ? (
-        <p role="alert">{error}</p>
-      ) : data && data.donationCenters.length === 0 ? (
-        <p>No donation centers yet.</p>
-      ) : data && (
-        <>
-          <ul aria-label="Donation centers">
-            {data.donationCenters.map((center) => (
-              <li key={center.donationCenterID}>
-                {center.name}, {center.streetAddress}: {center.totalItemCount} items, ${center.totalInventoryValue.toFixed(2)}
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => setPage((p) => p - 1)} disabled={page <= 1}>Previous</button>{' '}
-          <span>Page {page} of {data.totalPages}</span>{' '}
-          <button type="button" onClick={() => setPage((p) => p + 1)} disabled={page >= data.totalPages}>Next</button>
-        </>
-      )}
+      <h2 className="section-title">Donation Centers</h2>
+      <div className="card">
+        {loading ? (
+          <p>Loading donation centers...</p>
+        ) : error ? (
+          <p className="alert-error" role="alert">{error}</p>
+        ) : data && data.donationCenters.length === 0 ? (
+          <p>No donation centers yet.</p>
+        ) : data && (
+          <>
+            <table className="data-table" aria-label="Donation centers">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Total items</th>
+                  <th>Total inventory value</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.donationCenters.map((center) => (
+                  <tr key={center.donationCenterID}>
+                    <td>{center.name}</td>
+                    <td>{center.totalItemCount}</td>
+                    <td>${center.totalInventoryValue.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="pagination">
+              <button
+                className="btn-outline"
+                type="button"
+                onClick={() => setPage((p) => p - 1)}
+                disabled={page <= 1}
+              >
+                ‹ Prev
+              </button>
+              <span className="pagination-info">Page {page} of {data.totalPages}</span>
+              <button
+                className="btn-outline"
+                type="button"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={page >= data.totalPages}
+              >
+                Next ›
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </section>
   )
 }

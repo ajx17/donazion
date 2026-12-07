@@ -23,7 +23,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
       'Access-Control-Allow-Methods': 'GET,OPTIONS',
       'Vary': 'Origin'
     },
@@ -40,11 +40,24 @@ export const readPositiveInt = (value, defaultValue) => {
 
 // ListInventoryController, lists the items in this center's completed boxes, one page at a time
 export const listInventory = async (event, db) => {
+  const authUsername = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (!authUsername) {
+    return respond(401, { error: 'Unauthorized' }, event)
+  }
+
   const query = event?.queryStringParameters || {}
 
   const donationCenterId = readPositiveInt(query.donationCenterId, null)
   if (donationCenterId === null) {
     return respond(400, { error: 'donationCenterID is missing or not a whole number.' }, event)
+  }
+
+  const [owned] = await db.query(
+    'SELECT donationCenterId FROM DonationCenters WHERE donationCenterId = ? AND username = ?',
+    [donationCenterId, authUsername]
+  )
+  if (owned.length === 0) {
+    return respond(401, { error: 'Unauthorized' }, event)
   }
   const category = query.category === undefined ? null : query.category.trim()
   if (category === '') return respond(400, { error: 'Category is missing.' }, event)
