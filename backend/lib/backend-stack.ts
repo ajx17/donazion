@@ -4,6 +4,7 @@ import * as cdk from 'aws-cdk-lib/core';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 
 // Existing console resources
@@ -61,11 +62,24 @@ export class BackendStack extends cdk.Stack {
     const protectedMethods: apigateway.Method[] = [];
 
     // Lambda + route for one use case
-    const addUseCase = (functionName: string, folder: string, method: 'GET' | 'POST', routePath: string, handlerFile = 'index') => {
+    const addUseCase = (
+      functionName: string,
+      folder: string,
+      method: 'GET' | 'POST',
+      routePath: string,
+      handlerFile = 'index',
+      handlerName = 'handler',
+    ) => {
+      const reuseLogGroup = functionName === 'ListWishlistItems' || functionName === 'RemoveWishlistItem';
       const fn = new lambda.Function(this, `${functionName}Function`, {
         functionName,
+        ...(reuseLogGroup ? {
+          logGroup: logs.LogGroup.fromLogGroupName(
+            this, `Existing${functionName}LogGroup`, `/aws/lambda/${functionName}`,
+          ),
+        } : {}),
         runtime: lambda.Runtime.NODEJS_22_X,
-        handler: `${handlerFile}.handler`,
+        handler: `${handlerFile}.${handlerName}`,
         code: lambdaCode(folder),
         timeout: cdk.Duration.seconds(10),
         memorySize: 256,
@@ -83,7 +97,7 @@ export class BackendStack extends cdk.Stack {
           allowHeaders: ['Content-Type', 'Authorization'],
         },
       });
-      const isWishlistRoute = routePath === 'addWishlistItem';
+      const isWishlistRoute = ['addWishlistItem', 'listWishlistItems', 'removeWishlistItem'].includes(routePath);
       const apiMethod = resource.addMethod(method, new apigateway.LambdaIntegration(fn),
         isWishlistRoute ? {
           authorizationType: apigateway.AuthorizationType.COGNITO,
@@ -108,11 +122,13 @@ export class BackendStack extends cdk.Stack {
     addUseCase('RemoveCategoryItem', 'remove-category-item', 'POST', 'removeCategoryItem');
     addUseCase('SearchDonationCentersByWishlist', 'search-centers-by-wishlist', 'GET', 'searchDonationCentersByWishlist');
     addUseCase('AddWishlistItem', 'lib/add-wishlist-item', 'POST', 'addWishlistItem');
+    addUseCase('ListWishlistItems', 'lib/add-wishlist-item', 'GET', 'listWishlistItems', 'index', 'listHandler');
+    addUseCase('RemoveWishlistItem', 'lib/add-wishlist-item', 'POST', 'removeWishlistItem', 'index', 'removeHandler');
     addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
     addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
 
     // Bump when routes change
-    const apiRevision = 15;
+    const apiRevision = 16;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,

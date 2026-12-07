@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
-import Link from 'next/link'
 import { signOutRedirect } from '../../auth'
 import { instance } from './../../aws'
 import Inventory from './inventory'
@@ -77,7 +76,6 @@ export default function DonationCenterDashboard() {
         return (
         <div>
             <h2>Donation Center Dashboard</h2>
-            <Link href="/center/wishlist">Wish List</Link>
             {dashboard && <h3>{dashboard.name}</h3>}
             <pre> Username: {auth.user?.profile["cognito:username"] as string}</pre>
             <pre> Email: {auth.user?.profile.email} </pre>

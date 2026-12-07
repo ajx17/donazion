@@ -39,7 +39,7 @@ export default function Header() {
           <Link className="brand" href="/" >Donazion</Link>
           <p style={{ color: 'white', backgroundColor: 'rgba(128, 128, 128, 0.35)', borderRadius: '9999px', padding: '4px 12px' }}>Donation Center</p>
           <Link href="/center/dashboard">Dashboard</Link> 
-          <Link href="/wishlist">Wish List</Link>     
+          <Link href="/center/wishlist">Wish List</Link>
           <button
             onClick={() => { auth.removeUser().then(() => signOutRedirect()) }}
             style={{ border: '1px solid #60a5fa', borderRadius: '8px', padding: '6px 12px', backgroundColor: 'transparent', color: 'white', cursor: 'pointer', marginLeft: 'auto' }}
