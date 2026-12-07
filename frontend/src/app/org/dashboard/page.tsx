@@ -1,6 +1,7 @@
 'use client'
 
 import {useState, useEffect} from 'react'
+import { useAuth } from 'react-oidc-context'
 import DonationCenters from './donation-centers'
 
 type DashboardTotals = {
@@ -10,7 +11,10 @@ type DashboardTotals = {
 }
 
 export default function OrganizationDashboardPage() {
-    
+    const auth = useAuth()
+    const token = auth.user?.id_token
+    const username = auth.user?.profile['cognito:username'] as string | undefined
+
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
@@ -22,6 +26,8 @@ export default function OrganizationDashboardPage() {
 
 
     useEffect(() => {
+        if (!auth.isAuthenticated || !token || username !== 'donazion') return
+
         const loadDashboard = async () => {
             try {
                 
@@ -29,7 +35,10 @@ export default function OrganizationDashboardPage() {
                 setError(null)
                 
                 const response = await fetch(
-                    'https://4n4dvnhirb.execute-api.us-east-2.amazonaws.com/Initial/showOrganizationDashboard'
+                    'https://4n4dvnhirb.execute-api.us-east-2.amazonaws.com/Initial/showOrganizationDashboard',
+                    {
+                        headers: { Authorization: token },
+                    }
                 )
 
                 if (!response.ok) {
@@ -46,7 +55,46 @@ export default function OrganizationDashboardPage() {
             }
         }
             loadDashboard()
-        }, [])
+        }, [auth.isAuthenticated, token, username])
+
+    if (auth.isLoading) {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">Loading...</section>
+                </main>
+            </div>
+        )
+    }
+
+    if (!auth.isAuthenticated) {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">
+                        <h1 className="page-title" style={{ marginBottom: '12px' }}>Dashboard</h1>
+                        <p className="card-text">You must be logged in as donazion to view the organization dashboard.</p>
+                        <div>
+                            <button className="btn-primary" onClick={() => auth.signinRedirect()}>Log In</button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        )
+    }
+
+    if (username !== 'donazion') {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">
+                        <h1 className="page-title" style={{ marginBottom: '12px' }}>Dashboard</h1>
+                        <p className="alert-error" role="alert">Unauthorized: only the donazion account can view this page.</p>
+                    </section>
+                </main>
+            </div>
+        )
+    }
 
     return (
         <div className="page-shell">

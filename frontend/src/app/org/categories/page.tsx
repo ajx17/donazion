@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
+import { useAuth } from 'react-oidc-context'
 import { ADD_CATEGORY_URL, LIST_CATEGORIES_URL, REMOVE_CATEGORY_URL } from './api'
 import UploadItemsForm from './upload-items-form'
 import CategoryItems from './category-items'
@@ -8,6 +9,9 @@ import CategoryItems from './category-items'
 
 // Organization Boundary: categoryList, categoryNameInput, addCategoryButton
 export default function CategoriesPage() {
+  const auth = useAuth()
+  const token = auth.user?.id_token
+  const username = auth.user?.profile['cognito:username'] as string | undefined
   const [categories, setCategories] = useState<string[]>([])
   const [loadingList, setLoadingList] = useState(true)
   const [listError, setListError] = useState<string | null>(null)
@@ -50,7 +54,10 @@ export default function CategoriesPage() {
     try {
       const response = await fetch(ADD_CATEGORY_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && { Authorization: token }),
+        },
         body: JSON.stringify({ category: name }),
       })
       const data = await response.json()
@@ -78,7 +85,10 @@ export default function CategoriesPage() {
       try {
         const response = await fetch(REMOVE_CATEGORY_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token && { Authorization: token }),
+          },
           body: JSON.stringify({ category: name }),
         })
         const data = await response.json()
@@ -94,6 +104,29 @@ export default function CategoriesPage() {
         setError('Could not reach the server. Please try again.')
       }
     }
+
+  if (auth.isLoading) {
+    return <main><p>Loading...</p></main>
+  }
+
+  if (!auth.isAuthenticated) {
+    return (
+      <main>
+        <h1>Categories</h1>
+        <p>You must be logged in as donazion to manage categories.</p>
+        <button type="button" onClick={() => auth.signinRedirect()}>Log In</button>
+      </main>
+    )
+  }
+
+  if (username !== 'donazion') {
+    return (
+      <main>
+        <h1>Categories</h1>
+        <p role="alert">Unauthorized: only the donazion account can manage categories.</p>
+      </main>
+    )
+  }
 
   return (
     <main>
