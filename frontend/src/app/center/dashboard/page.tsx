@@ -96,7 +96,9 @@ export default function DonationCenterDashboard() {
         }
 
         try {
-            await instance.post('/removeDonationCenter', msg)
+            await instance.post('/removeDonationCenter', msg, {
+                headers: token ? { Authorization: token } : undefined,
+            })
 
             if (auth.user?.access_token) {
                 const response = await fetch('https://cognito-idp.us-east-2.amazonaws.com/', {

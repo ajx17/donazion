@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useAuth } from 'react-oidc-context'
 import { instance } from '../../aws'
 
 type InventoryItem = { boxItemID: number; itemId: number; name: string; category: string; value: number }
@@ -10,6 +11,8 @@ const PAGE_SIZE = 4
 
 // DonationCenter Boundary: inventoryList, categoryFilter
 export default function Inventory({ donationCenterId }: { donationCenterId: string }) {
+  const auth = useAuth()
+  const token = auth.user?.id_token
   const [categories, setCategories] = useState<string[]>([])
   const [category, setCategory] = useState('')
   const [page, setPage] = useState(1)
@@ -29,9 +32,12 @@ export default function Inventory({ donationCenterId }: { donationCenterId: stri
   }, [])
 
   useEffect(() => {
+    if (!auth.isAuthenticated || !token) return
+
     let cancelled = false
     instance.get<InventoryPage>('/listInventory', {
       params: { donationCenterId, page, pageSize: PAGE_SIZE, ...(category && { category }) },
+      headers: { Authorization: token },
     })
       .then((response) => {
         if (!cancelled) {
@@ -45,7 +51,7 @@ export default function Inventory({ donationCenterId }: { donationCenterId: stri
         setResult({ key, error: err?.response?.data?.error ?? 'Could not load inventory.' })
       })
     return () => { cancelled = true }
-  }, [donationCenterId, category, page, key])
+  }, [donationCenterId, category, page, key, auth.isAuthenticated, token])
 
   return (
     <section>

@@ -21,7 +21,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
       'Access-Control-Allow-Methods': 'POST,OPTIONS',
       'Vary': 'Origin'
     },
@@ -46,9 +46,17 @@ export const readUsername = (event) => {
 // RemoveDonationCenterController.remove: this checks the center exists, then deletes it and everything that points to it
 // `db` is the mysql2 connection pool (passed in so the logic stays separate from the connection)
 export const removeDonationCenter = async (event, db) => {
+  const authUsername = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (!authUsername || authUsername === 'donazion') {
+    return respond(401, { error: 'Unauthorized' }, event)
+  }
+
   const username = readUsername(event)
   if (username === null) {
     return respond(400, {error: 'Username is required'}, event)
+  }
+  if (username !== authUsername) {
+    return respond(401, { error: 'Unauthorized' }, event)
   }
 
   // look up the center's id from its username, the deletes below all use the id
