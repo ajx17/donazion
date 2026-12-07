@@ -7,6 +7,7 @@ import { useAuth } from 'react-oidc-context'
 import { instance } from '../../aws'
 
 type Item = { id: number; name: string }
+type WishlistItem = Item & { category: string }
 
 export default function WishlistPage() {
     const auth = useAuth()
@@ -20,6 +21,24 @@ export default function WishlistPage() {
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const [saving, setSaving] = useState(false)
+    const [wishlist, setWishlist] = useState<WishlistItem[] | null>(null)
+    const [wishlistError, setWishlistError] = useState('')
+    const [wishlistVersion, setWishlistVersion] = useState(0)
+
+    useEffect(() => {
+        if (!signedIn || !token) return
+        const controller = new AbortController()
+        instance.get<{ items: WishlistItem[] }>('/listWishlistItems', {
+            headers: { Authorization: token },
+            signal: controller.signal
+        }).then(({ data }) => {
+            setWishlist(data.items)
+            setWishlistError('')
+        }).catch((error) => {
+            if (!axios.isCancel(error)) setWishlistError('Could not load your wish list.')
+        })
+        return () => controller.abort()
+    }, [signedIn, token, wishlistVersion])
 
     useEffect(() => {
         if (!signedIn) return
@@ -56,11 +75,34 @@ export default function WishlistPage() {
             })
             setMessage(selectedItem.name + ' was added to your wish list.')
             setItemId('')
+            setWishlistVersion((version) => version + 1)
         } catch (error) {
             const apiMessage = axios.isAxiosError<{ error?: string }>(error)
                 ? error.response?.data?.error
                 : undefined
             setError(apiMessage ?? 'Could not add the wishlist item.')
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    async function removeItem(item: WishlistItem) {
+        if (!token || saving) return
+
+        setSaving(true)
+        setError('')
+        setMessage('')
+        try {
+            await instance.post('/removeWishlistItem', { itemId: item.id }, {
+                headers: { Authorization: token }
+            })
+            setMessage(item.name + ' was removed from your wish list.')
+            setWishlistVersion((version) => version + 1)
+        } catch (error) {
+            const apiMessage = axios.isAxiosError<{ error?: string }>(error)
+                ? error.response?.data?.error
+                : undefined
+            setError(apiMessage ?? 'Could not remove the wishlist item.')
         } finally {
             setSaving(false)
         }
@@ -73,6 +115,22 @@ export default function WishlistPage() {
         <main>
             <Link href="/center/dashboard">Donation Center Dashboard</Link>
             <h1>Wish List</h1>
+            <h2>Saved items</h2>
+            {wishlistError && <p role="alert">{wishlistError}</p>}
+            {wishlist === null && !wishlistError && <p>Loading saved items...</p>}
+            {wishlist?.length === 0 && <p>Your wish list is empty.</p>}
+            {wishlist && wishlist.length > 0 && (
+                <ul>
+                    {wishlist.map((item) => (
+                        <li key={item.id}>
+                            {item.name} ({item.category}){' '}
+                            <button type="button" disabled={saving} onClick={() => void removeItem(item)}>
+                                Remove {item.name}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
             <form onSubmit={(event) => { event.preventDefault(); void addItem() }}>
                 <label htmlFor="wishlist-category">Category</label>
                 <select id="wishlist-category" value={category} disabled={saving} onChange={(event) => {

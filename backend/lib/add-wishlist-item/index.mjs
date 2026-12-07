@@ -69,6 +69,48 @@ export async function addWishlistItem(event, db) {
   }
 }
 
+export async function listWishlistItems(event, db) {
+  const username = event?.requestContext?.authorizer?.claims?.['cognito:username']
+  if (!username) return respond(401, { error: 'Sign in as a donation center first.' }, event)
+
+  try {
+    const [items] = await db.execute(`
+      SELECT ci.itemId AS id, ci.name, ci.category
+      FROM DonationCenters AS dc
+      JOIN Wishlist AS w ON w.donationCenterId = dc.donationCenterId
+      JOIN CategoryItems AS ci ON ci.itemId = w.itemId
+      WHERE dc.username = ?
+      ORDER BY ci.category, ci.name, ci.itemId
+    `, [username])
+    return respond(200, { items }, event)
+  } catch (error) {
+    console.error('listWishlistItems failed:', error)
+    return respond(500, { error: 'Could not load the wish list.' }, event)
+  }
+}
+
+export async function removeWishlistItem(event, db) {
+  const username = event?.requestContext?.authorizer?.claims?.['cognito:username']
+  if (!username) return respond(401, { error: 'Sign in as a donation center first.' }, event)
+
+  const itemId = readItemId(event)
+  if (itemId === null) {
+    return respond(400, { error: 'Item ID must be a positive integer.' }, event)
+  }
+
+  try {
+    await db.execute(`
+      DELETE w FROM Wishlist AS w
+      JOIN DonationCenters AS dc ON dc.donationCenterId = w.donationCenterId
+      WHERE dc.username = ? AND w.itemId = ?
+    `, [username, itemId])
+    return respond(200, { itemId }, event)
+  } catch (error) {
+    console.error('removeWishlistItem failed:', error)
+    return respond(500, { error: 'Could not remove the wishlist item.' }, event)
+  }
+}
+
 let pool
 
 function getPool() {
@@ -84,3 +126,5 @@ function getPool() {
 }
 
 export const handler = async (event) => addWishlistItem(event, getPool())
+export const listHandler = async (event) => listWishlistItems(event, getPool())
+export const removeHandler = async (event) => removeWishlistItem(event, getPool())
