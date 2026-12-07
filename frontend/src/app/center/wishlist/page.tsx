@@ -1,7 +1,6 @@
 'use client'
 
 import axios from 'axios'
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useAuth } from 'react-oidc-context'
 import { instance } from '../../aws'
@@ -22,6 +21,7 @@ export default function WishlistPage() {
     const [message, setMessage] = useState('')
     const [saving, setSaving] = useState(false)
     const [wishlist, setWishlist] = useState<WishlistItem[] | null>(null)
+    const [selectedWishlistId, setSelectedWishlistId] = useState<number | null>(null)
     const [wishlistError, setWishlistError] = useState('')
     const [wishlistVersion, setWishlistVersion] = useState(0)
 
@@ -97,6 +97,7 @@ export default function WishlistPage() {
                 headers: { Authorization: token }
             })
             setMessage(item.name + ' was removed from your wish list.')
+            setSelectedWishlistId(null)
             setWishlistVersion((version) => version + 1)
         } catch (error) {
             const apiMessage = axios.isAxiosError<{ error?: string }>(error)
@@ -108,55 +109,138 @@ export default function WishlistPage() {
         }
     }
 
-    if (auth.isLoading) return <p>Loading...</p>
-    if (!signedIn) return <p>Sign in as a donation center to manage your wish list.</p>
+    if (auth.isLoading) {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">Loading...</section>
+                </main>
+            </div>
+        )
+    }
+
+    if (!signedIn) {
+        return (
+            <div className="page-shell">
+                <main className="page-container">
+                    <section className="card">
+                        <h1 className="page-title" style={{ marginBottom: '12px' }}>Wish List</h1>
+                        <p className="card-text">Sign in as a donation center to manage your wish list.</p>
+                        <div>
+                            <button className="btn-primary" type="button" onClick={() => auth.signinRedirect()}>
+                                Log In
+                            </button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        )
+    }
+
+    const selectedWishlistItem = wishlist?.find((item) => item.id === selectedWishlistId) ?? null
 
     return (
-        <main>
-            <Link href="/center/dashboard">Donation Center Dashboard</Link>
-            <h1>Wish List</h1>
-            <h2>Saved items</h2>
-            {wishlistError && <p role="alert">{wishlistError}</p>}
-            {wishlist === null && !wishlistError && <p>Loading saved items...</p>}
-            {wishlist?.length === 0 && <p>Your wish list is empty.</p>}
-            {wishlist && wishlist.length > 0 && (
-                <ul>
-                    {wishlist.map((item) => (
-                        <li key={item.id}>
-                            {item.name} ({item.category}){' '}
-                            <button type="button" disabled={saving} onClick={() => void removeItem(item)}>
-                                Remove {item.name}
+        <div className="page-shell">
+            <main className="page-container">
+                <h1 className="page-title">Wish List</h1>
+
+                <div className="box-layout">
+                    <section className="card">
+                        <h2 className="card-title" style={{ marginBottom: '14px' }}>Items this center wants</h2>
+
+                        {wishlistError && <p className="alert-error" role="alert">{wishlistError}</p>}
+                        {wishlist === null && !wishlistError && <p className="card-text">Loading saved items...</p>}
+                        {wishlist?.length === 0 && <p className="card-text">Your wish list is empty.</p>}
+
+                        {wishlist && wishlist.length > 0 && (
+                            <table className="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Category</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {wishlist.map((item) => (
+                                        <tr
+                                            key={item.id}
+                                            className={selectedWishlistId === item.id ? 'row-selected' : undefined}
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => setSelectedWishlistId(selectedWishlistId === item.id ? null : item.id)}
+                                        >
+                                            <td>{item.name}</td>
+                                            <td>{item.category}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+
+                        <div>
+                            <button
+                                type="button"
+                                className="btn-outline"
+                                disabled={saving || !selectedWishlistItem}
+                                onClick={() => selectedWishlistItem && void removeItem(selectedWishlistItem)}
+                            >
+                                Remove Item
                             </button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            <form onSubmit={(event) => { event.preventDefault(); void addItem() }}>
-                <label htmlFor="wishlist-category">Category</label>
-                <select id="wishlist-category" value={category} disabled={saving} onChange={(event) => {
-                    setCategory(event.target.value)
-                    setItems([])
-                    setItemId('')
-                    setCatalogError('')
-                }}>
-                    <option value="">Select a category</option>
-                    {categories.map((name) => <option key={name}>{name}</option>)}
-                </select>
+                        </div>
+                    </section>
 
-                <label htmlFor="wishlist-item">Item</label>
-                <select id="wishlist-item" value={itemId} disabled={saving || items.length === 0}
-                    onChange={(event) => setItemId(event.target.value)}>
-                    <option value="">Select an item</option>
-                    {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </select>
+                    <section className="card" style={{ gap: '14px' }}>
+                        <h2 className="card-title" style={{ marginBottom: '0' }}>Add an item</h2>
 
-                <button type="submit" disabled={!itemId || saving}>
-                    {saving ? 'Adding...' : 'Add to Wish List'}
-                </button>
-            </form>
-            {catalogError && <p role="alert">{catalogError}</p>}
-            {error && <p role="alert">{error}</p>}
-            {message && <p role="status">{message}</p>}
-        </main>
+                        <form
+                            onSubmit={(event) => { event.preventDefault(); void addItem() }}
+                            style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+                        >
+                            <div className="form-field">
+                                <label className="form-label" htmlFor="wishlist-category">Category</label>
+                                <select
+                                    id="wishlist-category"
+                                    className="form-input"
+                                    value={category}
+                                    disabled={saving}
+                                    onChange={(event) => {
+                                        setCategory(event.target.value)
+                                        setItems([])
+                                        setItemId('')
+                                        setCatalogError('')
+                                    }}
+                                >
+                                    <option value="">Select a category</option>
+                                    {categories.map((name) => <option key={name}>{name}</option>)}
+                                </select>
+                            </div>
+
+                            <div className="form-field">
+                                <label className="form-label" htmlFor="wishlist-item">Item</label>
+                                <select
+                                    id="wishlist-item"
+                                    className="form-input"
+                                    value={itemId}
+                                    disabled={saving || items.length === 0}
+                                    onChange={(event) => setItemId(event.target.value)}
+                                >
+                                    <option value="">Select an item</option>
+                                    {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                                </select>
+                            </div>
+
+                            <div>
+                                <button type="submit" className="btn-primary" disabled={!itemId || saving}>
+                                    {saving ? 'Adding...' : 'Add to Wish List'}
+                                </button>
+                            </div>
+                        </form>
+
+                        {catalogError && <p className="alert-error" role="alert">{catalogError}</p>}
+                        {error && <p className="alert-error" role="alert">{error}</p>}
+                        {message && <p className="alert-success" role="status">{message}</p>}
+                    </section>
+                </div>
+            </main>
+        </div>
     )
 }
