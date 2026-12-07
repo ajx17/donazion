@@ -5,7 +5,7 @@ import axios from 'axios'
 import { instance } from '../aws'
 import { boxItem } from './boxItem'
 
-type Receipt = {
+export type Receipt = {
   boxID: number
   name: string
   streetAddress: string
@@ -15,10 +15,11 @@ type Receipt = {
 }
 
 // Donor Boundary: completeDonationButton, receipt
-export default function CompleteDonation({ donationCenterId, boxItems, onCompleted }: {
+export default function CompleteDonation({ donationCenterId, boxItems, onCompleted, onReceipt }: {
   donationCenterId: number
   boxItems: boxItem[]
   onCompleted: () => void
+  onReceipt?: (receipt: Receipt | null) => void
 }) {
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -38,6 +39,7 @@ export default function CompleteDonation({ donationCenterId, boxItems, onComplet
         items: boxItems.map((entry) => ({ itemId: entry.itemId, value: entry.price })),
       })
       setReceipt(response.data)
+      onReceipt?.(response.data)
       onCompleted()
     } catch (err) {
       // axios throws on 400/500 too, the server's message is in err.response.data
@@ -53,31 +55,68 @@ export default function CompleteDonation({ donationCenterId, boxItems, onComplet
   }
 
   if (receipt) {
+    const formattedDate = new Date(receipt.completedOn).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+
     return (
-      <section id="receipt">
-        <h2>Donation Receipt</h2>
-        <p>Box #{receipt.boxID} donated to {receipt.name}, {receipt.streetAddress}</p>
-        <p>Completed {new Date(receipt.completedOn).toLocaleString()}</p>
-        <ul>
-          {receipt.items.map((item) => (
-            <li key={item.boxItemID}>
-              {item.name} ({item.category}): ${item.value}
-            </li>
-          ))}
-        </ul>
-        <p>Total value: ${receipt.total}</p>
-        <button type="button" onClick={() => window.print()}>Print receipt</button>{' '}
-        <button type="button" onClick={() => setReceipt(null)}>Start a new box</button>
+      <section id="receipt" className="card" style={{ marginTop: '20px' }}>
+        <h2 className="section-title" style={{ marginBottom: '12px' }}>Donazion – Donation Receipt</h2>
+        <p className="card-text" style={{ marginBottom: '4px' }}>Date: {formattedDate}</p>
+        <p className="card-text" style={{ marginBottom: '16px' }}>
+          Donated to: {receipt.name}, {receipt.streetAddress}
+        </p>
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Fair market value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {receipt.items.map((item) => (
+              <tr key={item.boxItemID}>
+                <td>{item.name}</td>
+                <td>${item.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p style={{ color: 'var(--navy)', fontWeight: 700, fontSize: '1.1rem', marginBottom: '16px' }}>
+          Total: ${receipt.total}
+        </p>
+        <div style={{ display: 'flex', gap: '12px' }}>
+          <button type="button" className="btn-outline" onClick={() => window.print()}>
+            Print receipt
+          </button>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setReceipt(null)
+              onReceipt?.(null)
+            }}
+          >
+            Start a new box
+          </button>
+        </div>
       </section>
     )
   }
 
   return (
     <div id="complete-donation">
-      <button type="button" onClick={complete} disabled={completing || boxItems.length === 0}>
+      <button
+        type="button"
+        className="btn-primary"
+        onClick={complete}
+        disabled={completing || boxItems.length === 0}
+      >
         {completing ? 'Completing...' : 'Complete Donation'}
       </button>
-      {error && <p role="alert">{error}</p>}
+      {error && <p className="alert-error" style={{ marginTop: '12px' }} role="alert">{error}</p>}
     </div>
   )
 }

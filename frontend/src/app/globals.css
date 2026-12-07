@@ -354,3 +354,28 @@ a {
 .btn-danger-outline:hover {
   background-color: #fef2f2;
 }
+
+/* ==========================================================================
+   Box Builder & Receipt
+   ========================================================================== */
+.box-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .box-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.data-table tbody tr.row-selected {
+  background-color: #dbeafe;
+}
+
+.data-table tbody tr.row-selected td {
+  color: var(--navy);
+  font-weight: 600;
+}

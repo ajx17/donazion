@@ -1,12 +1,16 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useAuth } from 'react-oidc-context'
 import { LIST_ITEMS_URL, REMOVE_CATEGORY_ITEM_URL } from './api'
 
 type Item = { id: number; name: string; lowPrice: number; highPrice: number }
 
 // Organization Boundary: itemList for one category, with a removeItemButton on each item (Remove Category Item)
 export default function CategoryItems({ category }: { category: string }) {
+  const auth = useAuth()
+  const token = auth.user?.id_token
+  const username = auth.user?.profile['cognito:username'] as string | undefined
   const [items, setItems] = useState<Item[] | null>(null) // null while loading
   const [error, setError] = useState<string | null>(null)
 
@@ -34,12 +38,19 @@ export default function CategoryItems({ category }: { category: string }) {
   }, [category])
 
   const removeItem = async (item: Item) => {
+    if (!auth.isAuthenticated || username !== 'donazion' || !token) {
+      setError('Unauthorized: only the donazion account can remove category items.')
+      return
+    }
     if (!window.confirm(`Remove "${item.name}" from the catalog?`)) return
     setError(null)
     try {
       const response = await fetch(REMOVE_CATEGORY_ITEM_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: token,
+        },
         body: JSON.stringify({ itemId: String(item.id) }),
       })
       const data = await response.json()

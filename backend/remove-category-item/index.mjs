@@ -21,7 +21,7 @@ export const respond = (statusCode, body, event) => {
     statusCode,
     headers: {
       'Access-Control-Allow-Origin': allowOrigin,
-      'Access-Control-Allow-Headers': 'Content-Type',
+      'Access-Control-Allow-Headers': 'Content-Type,Authorization',
       'Access-Control-Allow-Methods': 'POST,OPTIONS',
       'Vary': 'Origin'
     },
@@ -45,6 +45,11 @@ export const readItemId = (event) => {
 // RemoveCategoryItemController.remove: takes the item out of the catalog
 // The row isnt deleted, just marked inactive, so items already donated or on a wish list keep their name and category
 export const removeCategoryItem = async (event, db) => {
+  const username = event.requestContext?.authorizer?.claims?.['cognito:username'] // id token
+  if (username !== 'donazion') {
+    return respond(401, { error: 'Unauthorized' }, event)
+  }
+
   const id = readItemId(event)
   if (id === null) {
     return respond(400, { error: 'Item ID must be a positive integer' }, event)
