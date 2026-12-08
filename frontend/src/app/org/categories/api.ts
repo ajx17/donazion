@@ -6,3 +6,4 @@ export const UPLOAD_CATEGORY_ITEMS_URL = `${API_BASE_URL}/uploadCategoryItems`
 export const REMOVE_CATEGORY_URL = `${API_BASE_URL}/removeCategory`
 export const LIST_ITEMS_URL = `${API_BASE_URL}/listItems`
 export const REMOVE_CATEGORY_ITEM_URL = `${API_BASE_URL}/removeCategoryItem`
+export const EDIT_CATEGORY_ITEM_URL = `${API_BASE_URL}/editCategoryItem`

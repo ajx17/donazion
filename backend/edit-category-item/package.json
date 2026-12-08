@@ -1,0 +1,9 @@
+{
+  "name": "edit-category-item",
+  "version": "1.0.0",
+  "description": "Lambda for the Edit Category Item use case (POST /editCategoryItem)",
+  "main": "index.mjs",
+  "dependencies": {
+    "mysql2": "^3.24.6"
+  }
+}
