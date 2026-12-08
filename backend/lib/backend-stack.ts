@@ -97,15 +97,15 @@ export class BackendStack extends cdk.Stack {
           allowHeaders: ['Content-Type', 'Authorization'],
         },
       });
-      const isWishlistRoute = ['addWishlistItem', 'listWishlistItems', 'removeWishlistItem'].includes(routePath);
+      const isProtectedRoute = ['addWishlistItem', 'listWishlistItems', 'removeWishlistItem', 'editCategoryItem'].includes(routePath);
       const apiMethod = resource.addMethod(method, new apigateway.LambdaIntegration(fn),
-        isWishlistRoute ? {
+        isProtectedRoute ? {
           authorizationType: apigateway.AuthorizationType.COGNITO,
           authorizer: { authorizerId: '81ithu' },
         } : undefined,
       );
       routes.push(resource);
-      if (isWishlistRoute) protectedMethods.push(apiMethod);
+      if (isProtectedRoute) protectedMethods.push(apiMethod);
     };
 
     addUseCase('AddCategory', 'add-category', 'POST', 'addCategory');
@@ -126,9 +126,10 @@ export class BackendStack extends cdk.Stack {
     addUseCase('RemoveWishlistItem', 'lib/add-wishlist-item', 'POST', 'removeWishlistItem', 'index', 'removeHandler');
     addUseCase('ListInventory', 'list-inventory', 'GET', 'listInventory');
     addUseCase('ListLocations', 'list-locations', 'GET', 'listLocations');
+    addUseCase('EditCategoryItem', 'edit-category-item', 'POST', 'editCategoryItem');
 
     // Bump when routes change
-    const apiRevision = 16;
+    const apiRevision = 17;
     const deployment = new apigateway.Deployment(this, `InitialStageDeployment${apiRevision}`, {
       api,
       stageName: EXISTING.stageName,
