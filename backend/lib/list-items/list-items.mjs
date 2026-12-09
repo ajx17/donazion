@@ -44,7 +44,7 @@ export const handler = async (event) => {
         // Adjust table/column names to match your schema
         const [rows] = await pool.query(`SELECT itemId as id, name, lowPrice, highPrice
 			 FROM CategoryItems
-			 WHERE category = ?
+			 WHERE category = ? AND active = TRUE
 			 ORDER BY name`, [category]);
         return respond(200, { items: rows }, event);
     }

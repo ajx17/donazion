@@ -7,7 +7,15 @@ import { UPLOAD_CATEGORY_ITEMS_URL } from './api'
 const MAX_FILE_BYTES = 1_000_000 // (1 MB) Lambda requests max out at around 6 MB, and the backend allows at most 1000 rows.
 
 // Organization Boundary: uploadFileInput, uploadButton, itemList
-export default function UploadItemsForm({ categories }: { categories: string[] }) {
+export default function UploadItemsForm({
+  categories,
+  selectedCategory,
+  onUploaded,
+}: {
+  categories: string[]
+  selectedCategory?: string
+  onUploaded?: () => void
+}) {
   const auth = useAuth()
   const token = auth.user?.id_token
   const username = auth.user?.profile['cognito:username'] as string | undefined
@@ -17,6 +25,8 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
   const [error, setError] = useState<string | null>(null)
   const [uploaded, setUploaded] = useState<{ category: string; items: string[] } | null>(null)
   const [uploading, setUploading] = useState(false)
+
+  const activeCategory = selectedCategory ?? category
 
   const upload = async (e: FormEvent) => {
     e.preventDefault()
@@ -28,7 +38,7 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
       return
     }
 
-    if (category === '') {
+    if (activeCategory === '') {
       setError('Choose a category.')
       return
     }
@@ -53,7 +63,7 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
           'Content-Type': 'application/json',
           Authorization: token,
         },
-        body: JSON.stringify({ category, fileName: file.name, csv: await file.text() }),
+        body: JSON.stringify({ category: activeCategory, fileName: file.name, csv: await file.text() }),
       })
       const data = await response.json()
 
@@ -65,6 +75,7 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
       setUploaded({ category: data.category, items: data.items })
       setFile(null)
       setFileInputKey((key) => key + 1)
+      onUploaded?.()
     } catch (err) {
       console.error('Could not upload items:', err)
       setError('Could not reach the server. Please try again.')
@@ -74,53 +85,51 @@ export default function UploadItemsForm({ categories }: { categories: string[] }
   }
 
   return (
-    <section>
-      <h2>Upload Category Items</h2>
-      <p>
-        CSV with the header <code>name,lowPrice,highPrice</code>, one item per line, for
-        example <code>Couch,50,200</code>.
-      </p>
+    <section style={{ marginTop: '8px' }}>
+      <form onSubmit={upload} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {selectedCategory === undefined && (
+          <div className="form-field">
+            <label className="form-label" htmlFor="uploadCategory">Category</label>
+            <select
+              className="form-input"
+              id="uploadCategory"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              disabled={uploading}
+            >
+              <option value="">Choose a category</option>
+              {categories.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </div>
+        )}
 
-      <form onSubmit={upload}>
-        <label htmlFor="uploadCategory">Category</label>{' '}
-        <select
-          id="uploadCategory"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          disabled={uploading}
-        >
-          <option value="">Choose a category</option>
-          {categories.map((name) => (
-            <option key={name} value={name}>{name}</option>
-          ))}
-        </select>{' '}
-        <label htmlFor="uploadFile">CSV file</label>{' '}
-        <input
-          key={fileInputKey}
-          id="uploadFile"
-          type="file"
-          accept=".csv,text/csv"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          disabled={uploading}
-        />{' '}
-        <button type="submit" disabled={uploading}>
-          {uploading ? 'Uploading...' : 'Upload'}
-        </button>
+        <div className="form-field">
+          <label className="form-label" htmlFor="uploadFile">Items file</label>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <input
+              key={fileInputKey}
+              className="form-input"
+              style={{ flex: 1, minWidth: '200px' }}
+              id="uploadFile"
+              type="file"
+              accept=".csv,text/csv"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              disabled={uploading}
+            />
+            <button className="btn-primary" type="submit" disabled={uploading} style={{ whiteSpace: 'nowrap' }}>
+              {uploading ? 'Uploading...' : 'Upload Items'}
+            </button>
+          </div>
+        </div>
       </form>
 
-      {error && <p role="alert">{error}</p>}
-
+      {error && <p className="alert-error" style={{ marginTop: '10px', marginBottom: 0 }} role="alert">{error}</p>}
       {uploaded && (
-        <>
-          <p role="status">
-            Added {uploaded.items.length} item{uploaded.items.length === 1 ? '' : 's'} to {uploaded.category}:
-          </p>
-          <ul aria-label="Uploaded items">
-            {uploaded.items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </>
+        <p className="alert-success" style={{ marginTop: '10px', marginBottom: 0 }} role="status">
+          Uploaded {uploaded.items.length} item(s) to {uploaded.category}.
+        </p>
       )}
     </section>
   )

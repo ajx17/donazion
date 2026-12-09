@@ -74,7 +74,7 @@ export const handler = async (event: any): Promise<any> => {
 		const [rows] = await pool.query(
 			`SELECT itemId as id, name, lowPrice, highPrice
 			 FROM CategoryItems
-			 WHERE category = ?
+			 WHERE category = ? AND active = TRUE
 			 ORDER BY name`,
 			[category]
 		)

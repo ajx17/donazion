@@ -4,7 +4,15 @@ import type { LeafletMap } from 'leaflet'
 import 'leaflet/styles.css'
 import type { DonationCenter } from './donationCenter'
 
-export default function DonationCenterMap({ centers }: { centers: DonationCenter[] }) {
+export default function DonationCenterMap({
+    centers,
+    externalZip,
+    hideZipForm = false,
+}: {
+    centers: DonationCenter[]
+    externalZip?: { zip: string; seq: number }
+    hideZipForm?: boolean
+}) {
     const mapContainer = useRef<HTMLDivElement | null>(null)
     const mapRef = useRef<LeafletMap | null>(null)
     const [readyMap, setReadyMap] = useState<LeafletMap | null>(null)
@@ -116,9 +124,8 @@ export default function DonationCenterMap({ centers }: { centers: DonationCenter
         }
     }, [readyMap, centers])
 
-    const showMap = async () => {
-        
-        const postalCode = zip.trim()
+    const showMapForZip = async (rawZip: string) => {
+        const postalCode = rawZip.trim()
         if (!/^\d{5}$/.test(postalCode)) return
 
         const url = `https://nominatim.openstreetmap.org/search?postalcode=${postalCode}&countrycodes=us&format=json&limit=1`
@@ -132,7 +139,7 @@ export default function DonationCenterMap({ centers }: { centers: DonationCenter
             if (!match) {
                 alert('No location found for that ZIP code.')
                 return
-        }
+            }
 
             const latitude = Number(match.lat)
             const longitude = Number(match.lon)
@@ -144,15 +151,35 @@ export default function DonationCenterMap({ centers }: { centers: DonationCenter
         }
     }
 
+    useEffect(() => {
+        if (externalZip && externalZip.zip) {
+            void showMapForZip(externalZip.zip)
+        }
+    }, [externalZip])
+
+    const showMap = () => showMapForZip(zip)
+
     return (
         <div>
-            <label htmlFor="map-zip">ZIP code: </label>
-            <input id="map-zip" type="text" inputMode="numeric" value={zip} onChange={event => setZip(event.target.value)} />
-            <button type="button" onClick={showMap}>Show Map</button>
+            {!hideZipForm && (
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', alignItems: 'center' }}>
+                    <label className="form-label" htmlFor="map-zip">ZIP code:</label>
+                    <input
+                        id="map-zip"
+                        className="form-input"
+                        style={{ maxWidth: '140px' }}
+                        type="text"
+                        inputMode="numeric"
+                        value={zip}
+                        onChange={event => setZip(event.target.value)}
+                    />
+                    <button className="btn-primary" type="button" onClick={showMap}>Show Map</button>
+                </div>
+            )}
 
             <div
                 ref={mapContainer}
-                style={{ height: '400px', width: '100%', maxWidth: '600px'}}
+                style={{ height: '380px', width: '100%', borderRadius: '6px', overflow: 'hidden' }}
             />
         </div>
     )
